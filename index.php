@@ -1,0 +1,92 @@
+<?php
+require_once("synxit.php");
+$url = $_SERVER["PHP_SELF"];
+//$logger->access();
+$allowed_files = array(
+    array(
+        "url" => [
+            "/privacy",
+            "/privacy/"
+        ],
+        "file" => "pages/privacy.html"
+    ),
+    array(
+        "url" => [
+            "/imprint",
+            "/imprint/"
+        ],
+        "file" => "pages/imprint.html"
+    ),
+    array(
+        "url" => [
+            "/favicon.ico"
+        ],
+        "file" => "static/img/favicon.ico"
+    ),
+    array(
+        "url" => [
+            "/robots.txt"
+        ],
+        "file" => "pages/robots.txt"
+    ),
+    array(
+        "url" => [
+            "/"
+        ],
+        "file" => "pages/index.html"
+    ),
+    array(
+        "url" => [
+            "/auth/",
+            "/auth"
+        ],
+        "file" => "pages/login.html"
+    ),
+    array(
+        "url" => [
+            "/signup/",
+            "/signup"
+        ],
+        "file" => "pages/signup.html"
+    )
+);
+function load_file($f)
+{
+    global $synxit;
+    header("Content-Type: " . mime_content_type($f));
+    header("Content-Length: " . filesize($f));
+    $c = file_get_contents($f);
+
+    echo $synxit->translate($c);
+}
+
+foreach ($allowed_files as $af) {
+    if (in_array($url, $af["url"])) {
+        load_file($af["file"]);
+        exit();
+    }
+}
+if (false) {
+    load_file("robots.txt");
+} else if ($url === "/api/auth") {
+    include "auth.php";
+} else if (preg_match("/\/apps\/([a-z]\w+)\/index.html/", $url, $matches)) {
+    if (in_array($matches[1], $synxit->config["apps"])) {
+        load_file("apps/" . $matches[1] . "/index.html");
+    }
+} else if (preg_match("/\/apps\/([a-z]\w+)\/script.js/", $url, $matches)) {
+    if (in_array($matches[1], $synxit->config["apps"])) {
+        load_file("apps/" . $matches[1] . "/script.js");
+    }
+} else if (preg_match("/\/apps\/([a-z]\w+)\/icon.svg/", $url, $matches)) {
+    if (in_array($matches[1], $synxit->config["apps"])) {
+        load_file("apps/" . $matches[1] . "/icon.svg");
+    }
+} else if (preg_match("/\/avatar\/([a-zA-Z0-9.]+$)/", $url, $matches)) {
+    $avatar_user = new \synxit\core\user($matches[1]);
+    $tmp = $avatar_user->get_user_avatar();
+    header("Content-Type: " . $tmp["data"]["mime"]);
+    echo base64_decode($tmp["data"]["img"]);
+} else {
+    new \synxit\core\error();
+}

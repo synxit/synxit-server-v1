@@ -2,6 +2,7 @@
 /data/cache/*
 /data/chats/*
 /data/sessions/*
+/data/logs/*
 /data/users/*
 /data/blocked_ips.json
 /config.php
