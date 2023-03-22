@@ -1,0 +1,7 @@
+/.vscode
+/data/cache/*
+/data/chats/*
+/data/sessions/*
+/data/users/*
+/data/blocked_ips.json
+/config.php
