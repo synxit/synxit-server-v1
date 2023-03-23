@@ -257,11 +257,6 @@
         xhr.onreadystatechange = function () {
             if (xhr.readyState === 4 && xhr.status === 200) {
                 var out = JSON.parse(xhr.responseText);
-                if (out["success"]) {
-                    telemetry("server", "success", "Challenge verified");
-                } else {
-                    telemetry("server", "debug", "Challenge incorrect result");
-                }
                 callback(out);
             }
         };

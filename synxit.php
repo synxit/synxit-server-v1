@@ -221,24 +221,6 @@ trait login
         ) % pow(10, 6);
         return $OTP;
     }
-    /**
-     * Checks the login challenge
-     * @param \synxit\core\session $session a valid session
-     * @param string $challenge the answered challenge
-     * @return bool
-     */
-
-    public function validate_challenge(\synxit\core\session $session, string $challenge): bool
-    {
-        $session_data = $session->data;
-        $user = new \synxit\core\user($session_data["login"]["user"]);
-        $password_hash = $user->user_data["secure"]["login_data"]["password_hash"];
-        if (hash("sha512", $password_hash . $session_data["login"]["challenge"]) === $challenge) {
-            return true;
-        } else {
-            return false;
-        }
-    }
 
     public function verify_totp($secret, int $totp): bool
     {
@@ -288,6 +270,7 @@ class session
     use \synxit\core\config {
         \synxit\core\config::__construct as private __config_construct;
     }
+    use \synxit\utils\core;
 
     public array $data;
     public string $id;
@@ -307,13 +290,67 @@ class session
             $this->user = new \synxit\core\user($this->data["user"]);
         }
     }
+
+    /**
+     * Checks the login challenge
+     * @param string $challenge the answered challenge
+     * @return bool
+     */
+
+    public function validate_challenge(string $challenge): bool
+    {
+        $uid = $this->data["login"]["user"];
+        if ($this->validate_user($uid)) {
+            $user = new \synxit\core\user($uid);
+        } else {
+            unset($this->data["login"]);
+            return false;
+        }
+        $password_hash = $user->user_data["secure"]["login_data"]["password_hash"];
+        if (hash("sha512", $password_hash . $this->data["login"]["challenge"]) === $challenge) {
+            unset($this->data["login"]["challenge"]);
+            $this->data["login"]["valid_challenge"] = true;
+            if ($user->require_2fa()) {
+                $this->data["login"]["require_2fa"] = true;
+            }
+            return true;
+        } else {
+            unset($this->data["login"]["challenge"]);
+            return false;
+        }
+    }
+
+    /**
+     * Generate the login challenge
+     * @param string $uid a user id
+     * @return array
+     */
+
+    public function generate_challenge(string $uid): array
+    {
+        if ($this->validate_user($uid)) {
+            $user = new \synxit\core\user($uid);
+            $user_data = $user->user_data;
+            $challenge = bin2hex(random_bytes(32));
+            $this->data = array("login" => array("challenge" => $challenge, "user" => $user->id));
+            return array("challenge" => $challenge, "salt" => $user_data["secure"]["login_data"]["password_salt"]);
+        } else {
+            $this->data = array("login" => array("challenge" => "null", "user" => ""));
+            return array("challenge" => bin2hex(random_bytes(32)), "salt" => "0000");
+        }
+    }
+
     /**
      * Reload session data
      * @return void
      */
     function reload(): void
     {
-        $this->data = json_decode(file_get_contents($this->config["paths"]["data"] . "/sessions/" . $this->id . ".json"), true);
+        if (file_exists($this->config["paths"]["data"] . "/sessions/" . $this->id . ".json")) {
+            $this->data = json_decode(file_get_contents($this->config["paths"]["data"] . "/sessions/" . $this->id . ".json"), true);
+        } else {
+            $this->data = array();
+        }
     }
     /**
      * Destroy the current session
@@ -341,7 +378,7 @@ class session
     }
     function __destruct()
     {
-        if ($this->data !== null) {
+        if ($this->data !== null && $this->data !== array()) {
             $this->data["last_access"] = time();
             $this->write();
         }
