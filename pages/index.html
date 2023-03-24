@@ -17,6 +17,10 @@
                 <div><img draggable="false" src="static/img/banner.svg" id="header-default-icon" height="60px" /><img
                         src="static/img/icon.svg" id="header-mobile-icon" height="50px" /></div>
                 <div class="header-center">
+                    <a draggable="false" href="#/dashboard"><img draggable="false" class="header-app-icon"
+                            src="apps/dashboard/icon.svg" />
+                        <div>{__synxit_translate_app_dashboard}</div>
+                    </a>
                     <a draggable="false" href="#/files"><img draggable="false" class="header-app-icon"
                             src="apps/files/icon.svg" />
                         <div>{__synxit_translate_app_files}</div>
@@ -25,12 +29,14 @@
                             src="apps/chats/icon.svg" />
                         <div>{__synxit_translate_app_chats}</div>
                     </a>
+                    <!--
                     <a draggable="false" href="#/calendar"><img draggable="false" class="header-app-icon"
                             src="static/img/calendar_ico.svg" />
                         <div>{__synxit_translate_app_calendar}</div>
                     </a>
+                -->
                 </div>
-                <div>
+                <div class="header-right">
                     <img src="static/img/notification_0.svg" draggable="false" class="header-icon cursor-pointer" />
                     <img src="static/img/search_ico.svg" draggable="false" class="header-icon cursor-pointer"
                         id="header-search" />
@@ -43,7 +49,7 @@
         <div class="synxit-context-menu" id="synxit-header-menu" style="top: 70px; right: 10px;">
             <div id="synxit-header-menu-user-row">
                 <div id="header-menu-status-btn" class="user-status-data-value-me">🎒</div>
-                <div>Lennis Jaumann</div>
+                <div>{__synxit_translate_dummy}</div>
             </div>
             <div class="synxit-menu-option" id="header-menu-settings-btn">{__synxit_translate_settings}</div>
             <div class="synxit-menu-option">{__synxit_translate_help}</div>

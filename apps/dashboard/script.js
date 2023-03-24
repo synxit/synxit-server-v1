@@ -20,6 +20,111 @@ var test = [
       synxit(true).createModal("test");
     },
   },
+  {
+    icon: "/static/img/folder.svg",
+    text: "Erster Ordner",
+    click: () => {
+      synxit(true).createModal("test");
+    },
+  },
+  {
+    icon: "/static/img/folder.svg",
+    text: "Dokumente",
+    click: () => {
+      synxit(true).createModal("test");
+    },
+  },
+  {
+    icon: "/static/img/folder.svg",
+    text: "test",
+    click: () => {
+      synxit(true).createModal("test");
+    },
+  },
+  {
+    icon: "/static/img/folder.svg",
+    text: "Erster Ordner",
+    click: () => {
+      synxit(true).createModal("test");
+    },
+  },
+  {
+    icon: "/static/img/folder.svg",
+    text: "Dokumente",
+    click: () => {
+      synxit(true).createModal("test");
+    },
+  },
+  {
+    icon: "/static/img/folder.svg",
+    text: "test",
+    click: () => {
+      synxit(true).createModal("test");
+    },
+  },
+  {
+    icon: "/static/img/folder.svg",
+    text: "Erster Ordner",
+    click: () => {
+      synxit(true).createModal("test");
+    },
+  },
+  {
+    icon: "/static/img/folder.svg",
+    text: "Dokumente",
+    click: () => {
+      synxit(true).createModal("test");
+    },
+  },
+  {
+    icon: "/static/img/folder.svg",
+    text: "test",
+    click: () => {
+      synxit(true).createModal("test");
+    },
+  },
+  {
+    icon: "/static/img/folder.svg",
+    text: "Erster Ordner",
+    click: () => {
+      synxit(true).createModal("test");
+    },
+  },
+  {
+    icon: "/static/img/folder.svg",
+    text: "Dokumente",
+    click: () => {
+      synxit(true).createModal("test");
+    },
+  },
+  {
+    icon: "/static/img/folder.svg",
+    text: "test",
+    click: () => {
+      synxit(true).createModal("test");
+    },
+  },
+  {
+    icon: "/static/img/folder.svg",
+    text: "Erster Ordner",
+    click: () => {
+      synxit(true).createModal("test");
+    },
+  },
+  {
+    icon: "/static/img/folder.svg",
+    text: "Dokumente",
+    click: () => {
+      synxit(true).createModal("test");
+    },
+  },
+  {
+    icon: "/static/img/folder.svg",
+    text: "test",
+    click: () => {
+      synxit(true).createModal("test");
+    },
+  },
 ];
 
 var options = {
@@ -40,5 +145,5 @@ var options = {
     },
   ],
 };
-
+synxit("#ulist").clear();
 synxit("#ulist").createList(test, options);

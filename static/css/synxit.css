@@ -6,7 +6,7 @@
   --primary-color: #ff9100;
   --secondary-color: #dd7100;
   --secondary-background: #111;
-  --background-hover: #FF910008;
+  --background-hover: #FF910022;
   --round: 8px;
   --gradient-primary: linear-gradient(to right, #ff8800, #ffcc00);
   --transition: 0.2s;
@@ -76,9 +76,7 @@ a {
 
 #dashboard-main-page {
   background: var(--gradient-primary);
-  display: flex;
   height: 100%;
-  justify-content: center;
 }
 
 .synxit-header-status-icon {
@@ -94,20 +92,31 @@ a {
   height: 20px;
 }
 
-.dashborad-widget {
+.dashboard-widget {
   padding: 10px;
   border-radius: var(--round);
   background: var(--background);
-  height: 50vh;
+  height: 500px;
   width: 300px;
   margin: 10px;
 }
 
-.widget-heading {
+.dashboard-widget-container {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.dashboard-widget>.widget-heading {
   padding: 10px;
   font-size: 30px;
   color: var(--text-color);
   border-bottom: 1px solid var(--border-color);
+}
+
+.dashboard-widget>.widget-content {
+  overflow: auto;
+  height: 445px;
 }
 
 .synxit-body-no-auth {
@@ -138,6 +147,17 @@ a {
 
 .shadow {
   box-shadow: 0 0 8px #0008;
+}
+
+.synxit-file-topbar {
+  display: flex;
+  padding: 10px;
+  padding-left: 10px;
+  line-height: 30px;
+  height: 30px;
+  color: var(--text-color);
+  font-size: 20px;
+  border-bottom: 1px solid var(--border-color);
 }
 
 .synxit-context-menu {
@@ -177,6 +197,10 @@ a {
   border-bottom: 1px solid var(--border-color);
   cursor: pointer;
   transition: var(--transition);
+}
+
+.synxit-list-container>.synxit-list-box:last-child {
+  border-bottom: none;
 }
 
 .synxit-list-container>.synxit-list-box:hover {
@@ -319,8 +343,12 @@ input[readonly="true"] {
   word-wrap: none;
 }
 
+#synxit-header>.header-right {
+  display: flex;
+}
+
 #synxit-header>.header-center {
-  width: calc(100vw - 400px);
+  width: calc(100vw - 390px);
   display: flex;
   justify-content: center;
 }

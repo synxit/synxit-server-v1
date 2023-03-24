@@ -4,20 +4,17 @@
     </div>
     <div class="synxit-file-main-page"
         style="width:100%;white-space: nowrap; overflow: hidden; text-overflow: ellipsis;transition: .2s; overflow-x: none">
-        <div style="height: 40px;border-bottom: 1px solid var(--border-color); display: flex;padding: 5px;">
-            <div
-                style="display: flex; padding: 5px; padding-left: 10px; line-height: 30px; height: 40px; color: var(--text-color);font-size: 20px;">
-                <img src="/static/img/home.svg" height="30px">
-                <div style="margin: 0 5px"> virtual </div><img src="/static/img/sub_dir.svg" height="20px"
-                    style="margin: 5px">
-                <div style="margin: 0 5px"> virtual </div>
-            </div>
+        <div class="synxit-file-topbar">
+            <img src="/static/img/home.svg" height="30px">
+            <div style="margin: 0 5px"> virtual </div><img src="/static/img/sub_dir.svg" height="20px"
+                style="margin: 5px">
+            <div style="margin: 0 5px"> virtual </div>
         </div>
         <div style="height: 100%;display: flex">
-            <div style="height: 100%; width: calc(100% - 300px)">
+            <div style="height: calc(100% - 51px); width: calc(100% - 350px)">
                 <div id="synxit-file-app-main-list" style="height:calc(100% - 50px)" class="overflow-auto"></div>
             </div>
-            <div style=" width: 300px;height: 100%; border-left: 1px solid var(--border-color)">
+            <div style=" width: 350px;height: 100%; border-left: 1px solid var(--border-color)">
                 <!-- example right side bar content-->
                 <div
                     style="display: flex; line-height: 50px; height: 100px; color: var(--text-color);font-size: 20px; border-bottom: 1px solid var(--border-color)">
