@@ -69,7 +69,7 @@ foreach ($allowed_files as $af) {
 if (false) {
     load_file("robots.txt");
 } else if ($url === "/api/auth") {
-    include "auth.php";
+    include $synxit->config["paths"]["main"] . "/core/auth.php";
 } else if (preg_match("/\/apps\/([a-z]\w+)\/index.html/", $url, $matches)) {
     if (in_array($matches[1], $synxit->config["apps"])) {
         load_file("apps/" . $matches[1] . "/index.html");
@@ -83,10 +83,7 @@ if (false) {
         load_file("apps/" . $matches[1] . "/icon.svg");
     }
 } else if (preg_match("/\/avatar\/([a-zA-Z0-9.]+$)/", $url, $matches)) {
-    $avatar_user = new \synxit\core\user($matches[1]);
-    $tmp = $avatar_user->get_user_avatar();
-    header("Content-Type: " . $tmp["data"]["mime"]);
-    echo base64_decode($tmp["data"]["img"]);
+    include $synxit->config["paths"]["main"] . "/core/avatar.php";
 } else {
     new \synxit\core\error();
 }

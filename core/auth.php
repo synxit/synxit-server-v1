@@ -1,5 +1,4 @@
 <?php
-require_once("synxit.php");
 if (isset($_COOKIE["synxit_session"])) {
     setcookie("synxit_session", $_COOKIE["synxit_session"], time() + 60 * 60 * 24, "/");
 } else {

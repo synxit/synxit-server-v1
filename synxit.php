@@ -23,7 +23,7 @@ trait translate
     public $synxit_var_replace;
     function __construct()
     {
-        $this->translation = json_decode(file_get_contents($this->config["paths"]["data"] . "/translations/" . $this->lang . ".json"), true);
+        $this->translation = json_decode(file_get_contents($this->config["paths"]["main"] . "/core/translations/" . $this->lang . ".json"), true);
         $this->synxit_var_replace = array("{__synxit_var_remote_ip}" => $_SERVER['REMOTE_ADDR'], "{__synxit_var_request_url}" => $_SERVER["PHP_SELF"]);
     }
 
@@ -245,7 +245,22 @@ class logger
     public function __construct()
     {
         $this->__config_construct();
+        $this->cleanup_log_files();
         $this->file_pointer = fopen($this->config["paths"]["data"] . "/logs/synxit-logs-" . date("d-m-Y", time()) . ".log", "a");
+    }
+    public function cleanup_log_files()
+    {
+        $lifetime = $this->config["logging"]["log_lifetime"];
+        $log_dir = scandir($this->config["paths"]["data"] . "/logs/");
+        $log_dir = array_diff($log_dir, [".", ".."]);
+        for ($i = 0; $i < $lifetime; $i++) {
+            date("d-m-Y", time());
+            $log_dir = array_diff($log_dir, ["synxit-logs-" . date("d-m-Y", strtotime("-$i days")) . ".log"]);
+        }
+        sort($log_dir);
+        foreach ($log_dir as $f) {
+            unlink($this->config["paths"]["data"] . "/logs/" . $f);
+        }
     }
     public function access(): void
     {
@@ -278,9 +293,13 @@ class session
 
     public \synxit\core\user $user;
 
-    function __construct($session_id, bool $new = false)
+    function __construct(string $session_id = "", bool $new = false)
     {
+
         $this->__config_construct();
+        if ($session_id === "") {
+            $session_id = $_COOKIE["synxit_session"];
+        }
         if ($new) {
             $this->id = $session_id;
         }
@@ -500,7 +519,7 @@ trait core
         }
         return $binary;
     }
-    private function validate_user(string $user): bool
+    function validate_user(string $user): bool
     {
         $user = trim($user);
         if (!preg_match('/^[a-zA-Z0-9.]+$/', $user) || !is_dir($this->config["paths"]["data"] . "/users/" . $user) || !file_exists($this->config["paths"]["data"] . "/users/" . $user . "/data.json")) {
