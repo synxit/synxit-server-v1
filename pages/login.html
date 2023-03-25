@@ -315,15 +315,6 @@
         var data = JSON.stringify({ "function": "get_challenge", "data": { "user": user } });
         xhr.send(data);
     }
-
-    async function sha512(data) {
-        const dataUint8 = new TextEncoder().encode(data);
-        const hashBuffer = await crypto.subtle.digest('SHA-512', dataUint8);
-        const hashArray = Array.from(new Uint8Array(hashBuffer));
-        const hashHex = hashArray.map((b) => b.toString(16).padStart(2, '0')).join('');
-        return hashHex;
-    }
-
     telemetry("client", "debug", "synxit/telemetry loaded successfully");
 </script>
 
