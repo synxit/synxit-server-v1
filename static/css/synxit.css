@@ -508,6 +508,10 @@ input[readonly="true"] {
   max-height: 24px;
 }
 
+.synxit-chat-main-body {
+  width: calc(100% - 300px);
+}
+
 .synxit-chat-main-page.multiline>div>div>.synxit-chat-msg-box>#msg-input {
   max-height: 70px;
 }
