@@ -13,6 +13,11 @@
   --font-family: Arial, Helvetica, sans-serif;
 }
 
+::selection {
+  background: var(--primary-color);
+  color: var(--background);
+}
+
 input[type="number"]::-webkit-inner-spin-button,
 input[type="number"]::-webkit-outer-spin-button {
   -webkit-appearance: none;
@@ -51,6 +56,8 @@ a {
   height: 100vh;
   width: 100vw;
   overflow: hidden;
+  display: flex;
+  flex-flow: column;
 }
 
 .qrcode>img:not(.synxit-qr-icon) {
@@ -160,6 +167,15 @@ a {
   border-bottom: 1px solid var(--border-color);
 }
 
+.synxit-file-main-page {
+  width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: .2s;
+  overflow-x: none
+}
+
 .synxit-file-topbar>div>div {
   padding: 0 5px;
   border-radius: var(--round);
@@ -175,6 +191,7 @@ a {
 }
 
 .synxit-file-topbar>div {
+  overflow: hidden;
   overflow-x: auto;
   display: flex;
 }
@@ -361,6 +378,7 @@ input[readonly="true"] {
   display: flex;
   width: 100vw;
   position: relative;
+  transition: var(--transition);
 }
 
 #synxit-header>div {
@@ -378,8 +396,13 @@ input[readonly="true"] {
 }
 
 #synxit-page-content {
-  height: calc(100vh - 60px);
+  height: 100%;
   overflow: hidden;
+}
+
+.synxit-page {
+  display: flex;
+  height: 100%
 }
 
 .overflow-auto {
@@ -499,16 +522,16 @@ input[readonly="true"] {
 }
 
 .chat-message-container {
-  height: calc(100vh - 162px);
+  height: calc(100% - 50px);
   transition: var(--transition);
 }
 
 .synxit-chat-main-page.multiline>div>div>.chat-message-container {
-  height: calc(100vh - 212px);
+  height: calc(100% - 102px);
 }
 
 .synxit-chat-main-page.cite>div>div>.chat-message-container {
-  height: calc(100vh - 212px);
+  height: calc(100% - 102px);
 }
 
 .synxit-chat-main-page>div>div>.cite-container {
@@ -542,7 +565,7 @@ input[readonly="true"] {
 
 
 .synxit-chat-main-page.multiline.cite>div>div>.chat-message-container {
-  height: calc(100vh - 262px);
+  height: calc(100% - 152px);
 }
 
 
@@ -706,6 +729,21 @@ a.synxit-login-link-dark {
 
 .cursor-pointer {
   cursor: pointer;
+}
+
+.synxit-chat-main-body {
+  height: 100%;
+  width: calc(100% - 300px)
+}
+
+
+.synxit-file-right-bar {
+  display: flex;
+  line-height: 50px;
+  height: 100px;
+  color: var(--text-color);
+  font-size: 20px;
+  border-bottom: 1px solid var(--border-color)
 }
 
 /* SYNXIT FILED */
@@ -913,6 +951,14 @@ a.synxit-login-link-dark {
 /* MOBILE STYLESHEET */
 
 @media screen and (max-width: 600px) {
+  #synxit-header {
+    display: none;
+  }
+
+  .synxit-chat-main-body {
+    height: 100%;
+    width: calc(100%)
+  }
 
   .synxit-context-menu {
     top: unset !important;
@@ -995,5 +1041,14 @@ a.synxit-login-link-dark {
     padding-top: 0;
     height: calc(100vh - 80px);
     max-height: 100%;
+  }
+
+  .dashboard-widget {
+    padding: 10px;
+    border-radius: var(--round);
+    background: var(--background);
+    height: 500px;
+    width: calc(100% - 40px);
+    margin: 10px;
   }
 }
