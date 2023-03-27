@@ -129,21 +129,8 @@ var test = [
 
 var options = {
   icon: true,
-  contextMenu: true,
-  contextMenuHandler: [
-    {
-      text: "{__synxit_translate_delete}",
-      click: (e) => {
-        console.log(e);
-      },
-    },
-    {
-      text: "{__synxit_translate_copy}",
-      click: (e) => {
-        console.log(e);
-      },
-    },
-  ],
+  contextMenu: false,
+  contextMenuHandler: [],
 };
 synxit("#ulist").clear();
 synxit("#ulist").createList(test, options);
