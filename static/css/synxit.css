@@ -180,6 +180,8 @@ a {
   padding: 0 5px;
   border-radius: var(--round);
   cursor: pointer;
+  user-select: none;
+  transition: var(--transition);
 }
 
 .synxit-file-topbar>div>div:hover {
