@@ -20,6 +20,12 @@
         "{__synxit_translate_password}": "Passwort",
         "{__synxit_translate_privacy}": "Datenschutz",
         "{__synxit_translate_settings}": "Einstellungen",
-        "{__synxit_translate_username}": "Nutzername"
+        "{__synxit_translate_username}": "Nutzername",
+        "{__synxit_translate_chat_report_message}": "Nachricht Melden",
+        "{__synxit_translate_chat_cite}": "Nachricht zitieren",
+        "{__synxit_translate_chat_msg_raw_data}": "Rohdaten",
+        "{__synxit_translate_forgot_password}": "Passwort vergessen?",
+        "{__synxit_translate_reset_password}": "Passwort Zurücksetzen",
+        "{__synxit_translate_wrong_credentials}": "Falsche Anmeldedaten"
     }
 }
