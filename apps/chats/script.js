@@ -26,7 +26,7 @@ var options = {
   contextMenu: true,
   contextMenuHandler: [
     {
-      text: "{__synxit_translate_report_message}",
+      text: "{__synxit_translate_chat_report_message}",
       click: (e) => {
         console.log(e);
       },
@@ -38,7 +38,7 @@ var options = {
       },
     },
     {
-      text: "{__synxit_translate_raw_data}",
+      text: "{__synxit_translate_chat_msg_raw_data}",
       click: (e) => {
         console.log(e.closest(".synxit-chat-message").dataset.rawdata);
       },
