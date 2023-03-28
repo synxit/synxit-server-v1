@@ -63,10 +63,14 @@ $allowed_files = array(
         "file" => "pages/signup.html"
     )
 );
-function load_file($f)
+function load_file($f, $mime = null)
 {
     global $synxit;
-    header("Content-Type: " . mime_content_type($f));
+    if ($mime === null) {
+        header("Content-Type: " . mime_content_type($f));
+    } else {
+        header("Content-Type: " . $mime);
+    }
     header("Content-Length: " . filesize($f));
     $c = file_get_contents($f);
 
@@ -85,15 +89,15 @@ if (false) {
     include $synxit->config["paths"]["main"] . "/core/auth.php";
 } else if (preg_match("/\/apps\/([a-z]\w+)\/index.html/", $url, $matches)) {
     if (in_array($matches[1], $synxit->config["apps"])) {
-        load_file("apps/" . $matches[1] . "/index.html");
+        load_file("apps/" . $matches[1] . "/index.html", "text/html");
     }
 } else if (preg_match("/\/apps\/([a-z]\w+)\/script.js/", $url, $matches)) {
     if (in_array($matches[1], $synxit->config["apps"])) {
-        load_file("apps/" . $matches[1] . "/script.js");
+        load_file("apps/" . $matches[1] . "/script.js", "text/javascript");
     }
 } else if (preg_match("/\/apps\/([a-z]\w+)\/icon.svg/", $url, $matches)) {
     if (in_array($matches[1], $synxit->config["apps"])) {
-        load_file("apps/" . $matches[1] . "/icon.svg");
+        load_file("apps/" . $matches[1] . "/icon.svg", "image/svg+xml");
     }
 } else if (preg_match("/\/avatar\/([a-zA-Z0-9.]+$)/", $url, $matches)) {
     include $synxit->config["paths"]["main"] . "/core/avatar.php";
