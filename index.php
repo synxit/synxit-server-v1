@@ -2,6 +2,17 @@
 require_once("synxit.php");
 $url = $_SERVER["PHP_SELF"];
 //$logger->access();
+
+
+//check if a session exists, if not one will be created
+if (isset($_COOKIE["synxit_session"])) {
+    setcookie("synxit_session", $_COOKIE["synxit_session"], time() + 60 * 60 * 24, "/");
+} else {
+    setcookie("synxit_session", bin2hex(random_bytes(32)), time() + 60 * 60 * 24, "/");
+}
+$session = new \synxit\core\session($_COOKIE["synxit_session"]);
+
+
 $allowed_files = array(
     array(
         "url" => [
