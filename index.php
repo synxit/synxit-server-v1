@@ -14,10 +14,6 @@ if (isset($_COOKIE["synxit_session"])) {
     $session = new \synxit\core\session($sess_id);
     unset($sess_id);
 }
-var_dump($session->id);
-exit;
-
-
 
 $allowed_files = array(
     array(
