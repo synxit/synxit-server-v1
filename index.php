@@ -7,10 +7,16 @@ $url = $_SERVER["PHP_SELF"];
 //check if a session exists, if not one will be created
 if (isset($_COOKIE["synxit_session"])) {
     setcookie("synxit_session", $_COOKIE["synxit_session"], time() + 60 * 60 * 24, "/");
+    $session = new \synxit\core\session($_COOKIE["synxit_session"]);
 } else {
-    setcookie("synxit_session", bin2hex(random_bytes(32)), time() + 60 * 60 * 24, "/");
+    $sess_id = bin2hex(random_bytes(32));
+    setcookie("synxit_session", $sess_id, time() + 60 * 60 * 24, "/");
+    $session = new \synxit\core\session($sess_id);
+    unset($sess_id);
 }
-$session = new \synxit\core\session($_COOKIE["synxit_session"]);
+var_dump($session->id);
+exit;
+
 
 
 $allowed_files = array(
