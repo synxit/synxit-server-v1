@@ -758,9 +758,10 @@ a.synxit-login-link-dark {
   position: relative;
   margin-top: 5px;
   width: max-content;
+  width: 100%;
 }
 
-.synxit-input-box-container>input.synxit-input-box-input {
+.synxit-input-box-container>.synxit-input-box-input {
   border: 1px solid var(--border-color);
   padding: 8px;
   margin: 7px;
@@ -770,23 +771,29 @@ a.synxit-login-link-dark {
   font-size: 16px;
   color: var(--text-color);
   transition: var(--transition);
-  width: 100%;
+  width: calc(100% - 32px);
+  font-family: var(--font-family);
 }
 
-.synxit-input-box-container>input.synxit-input-box-input:focus {
+.synxit-input-box-container>textarea{
+  height: 150px;
+  resize: none;
+}
+
+.synxit-input-box-container>.synxit-input-box-input:focus {
   border-color: var(--primary-color);
 }
 
-.synxit-input-box-container>input.synxit-input-box-input:focus+.synxit-input-box-label {
+.synxit-input-box-container>.synxit-input-box-input:focus+.synxit-input-box-label {
   color: var(--primary-color)
 }
 
-.synxit-input-box-container>input.synxit-input-box-input:invalid {
+.synxit-input-box-container>.synxit-input-box-input:invalid {
   border-color: #FF0000;
   color: #FF0000;
 }
 
-.synxit-input-box-container>input.synxit-input-box-input:invalid+.synxit-input-box-label {
+.synxit-input-box-container>.synxit-input-box-input:invalid+.synxit-input-box-label {
   color: #FF0000;
 }
 

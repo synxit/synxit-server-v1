@@ -1,6 +1,8 @@
 /*
  * @author davidshimjs
  * @license MIT (https://raw.githubusercontent.com/davidshimjs/qrcodejs/master/LICENSE)
+ *
+ * edited by lennis-dev
  */
 var QRCode;
 !(function () {
@@ -1083,7 +1085,6 @@ var QRCode;
       )),
         this._oQRCode.addData(a),
         this._oQRCode.make(),
-        (this._el.title = a),
         this._oDrawing.draw(this._oQRCode),
         this.makeImage();
     }),
