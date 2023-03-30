@@ -752,6 +752,32 @@ a.synxit-login-link-dark {
   border-bottom: 1px solid var(--border-color)
 }
 
+.flex-container {
+  display: flex;
+}
+
+.synxit-label {
+  --c: var(var(--primary-color));
+  color: var(--c);
+  border-radius: 11px;
+  line-height: 16px;
+  user-select: none;
+  border: 1px solid var(--c);
+  height: 16px;
+  font-size: 16px;
+  padding: 3px 8px;
+  margin: 2px;
+  position: relative;
+}
+
+.synxit-label.staff {
+  --c: var(--primary-color);
+}
+
+.synxit-label.bot {
+  --c: #2040FF;
+}
+
 /* SYNXIT FILED */
 
 .synxit-input-box-container {
@@ -775,7 +801,7 @@ a.synxit-login-link-dark {
   font-family: var(--font-family);
 }
 
-.synxit-input-box-container>textarea{
+.synxit-input-box-container>textarea {
   height: 150px;
   resize: none;
 }

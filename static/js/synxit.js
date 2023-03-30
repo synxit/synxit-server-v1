@@ -521,13 +521,13 @@ synxit.prototype.init = function () {
       include("/apps/files/script.js");
     };
   } else if (hash.startsWith("#/@")) {
-    let resURL = "apps/files/index.html";
+    let resURL = "apps/profile/index.html";
     const xhr = new XMLHttpRequest();
     xhr.open("GET", resURL, true);
     xhr.send();
     xhr.onload = function () {
       document.querySelector("#synxit-page-content").innerHTML = xhr.response;
-      include("apps/files/script.js");
+      include("apps/profile/script.js");
     };
   } else if (hash == "#/passwords") {
     let resURL = "/apps/passwords/index.html";
