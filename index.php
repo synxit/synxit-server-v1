@@ -1,8 +1,10 @@
 <?php
 require_once("synxit.php");
 $url = $_SERVER["PHP_SELF"];
-//$logger->access();
 
+if ($synxit->config["logging"]["access_log"]) {
+    $logger->access();
+}
 
 //check if a session exists, if not one will be created
 if (isset($_COOKIE["synxit_session"])) {
@@ -87,6 +89,8 @@ if (false) {
     load_file("robots.txt");
 } else if ($url === "/api/auth") {
     include $synxit->config["paths"]["main"] . "/core/auth.php";
+} else if ($url === "/api/user") {
+    include $synxit->config["paths"]["main"] . "/core/user.php";
 } else if (preg_match("/\/apps\/([a-z]\w+)\/index.html/", $url, $matches)) {
     if (in_array($matches[1], $synxit->config["apps"])) {
         load_file("apps/" . $matches[1] . "/index.html", "text/html");
