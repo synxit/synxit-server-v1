@@ -113,6 +113,12 @@ class user
         }
     }
 
+    public function __destruct()
+    {
+        //saves the user data
+        file_put_contents($this->config["paths"]["data"] . "/users/" . $this->id . "/data.json", json_encode($this->user_data));
+    }
+
     public function require_2fa(): bool
     {
         if ($this->user_data["secure"]["login_data"]["require_2FA"]) {
@@ -122,11 +128,25 @@ class user
         }
     }
 
+    public function set_status(array $data): bool
+    {
+        if ($data["encrypted"] === false) {
+            $this->user_data["info"]["status"]["icon"] = $data["icon"];
+            $this->user_data["info"]["status"]["desc"] = $data["desc"];
+        }
+        return false;
+    }
+
     public function get_private_key_ring(): array
     {
-
         return json_decode(file_get_contents($this->config["paths"]["data"] . "/users/" . $this->id . "/privateKeyRing.json"), true);
     }
+
+    public function get_public_key_ring(): array
+    {
+        return json_decode(file_get_contents($this->config["paths"]["data"] . "/users/" . $this->id . "/publicKeyRing.json"), true);
+    }
+
     public function get_user_info()
     {
         if ($this->status === false) {
@@ -171,7 +191,7 @@ class error
     use \synxit\core\config {
         \synxit\core\config::__construct as private __config_construct;
     }
-    public function __construct($error_code = 5)
+    public function __construct(int $error_code = 5)
     {
         $this->__config_construct();
         $this->__translate_construct();
@@ -394,6 +414,10 @@ class session
         $this->data["user"] = $user->id;
         $this->user = new \synxit\core\user($this->data["user"]);
         unset($this->data["login"]);
+    }
+    public function get_lang(): string
+    {
+        return "de-de";
     }
     function __destruct()
     {
