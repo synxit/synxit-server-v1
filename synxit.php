@@ -598,6 +598,24 @@ trait core
         }
         return json_decode($data, true);
     }
+
+    public function rmdir($dir): bool
+    {
+        $files = array_diff(scandir($dir), array('.', '..'));
+        foreach ($files as $file) {
+            (is_dir("$dir/$file")) ? $this->rmdir("$dir/$file") : unlink("$dir/$file");
+        }
+        return rmdir($dir);
+    }
+
+    public function clear_dir($dir): bool
+    {
+        $files = array_diff(scandir($dir), array('.', '..'));
+        foreach ($files as $file) {
+            (is_dir("$dir/$file")) ? $this->rmdir("$dir/$file") : unlink("$dir/$file");
+        }
+        return true;
+    }
 }
 
 namespace synxit;
