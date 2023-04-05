@@ -6,6 +6,9 @@ namespace synxit\core;
 
 trait config
 {
+    /**
+     * @var array $config a config array for the current synxit instance 
+     */
     public readonly array $config;
 
     function __construct()
@@ -45,11 +48,10 @@ trait translate
 
 trait cache
 {
-    private string $cache_hash = "xxh128";
     private function set_cache($type, $value, $data): void
     {
-        $type_hash = hash($this->cache_hash, $type);
-        $value_hash = hash($this->cache_hash, $value);
+        $type_hash = hash($this->config["cache"]["hash_algo"], $type);
+        $value_hash = hash($this->config["cache"]["hash_algo"], $value);
         if (!is_dir($this->config["paths"]["cache"] . "/" . $type_hash)) {
             mkdir($this->config["paths"]["cache"] . "/" . $type_hash);
         }
@@ -58,21 +60,21 @@ trait cache
 
     private function get_cache($type, $value): string
     {
-        $type_hash = hash($this->cache_hash, $type);
-        $value_hash = hash($this->cache_hash, $value);
+        $type_hash = hash($this->config["cache"]["hash_algo"], $type);
+        $value_hash = hash($this->config["cache"]["hash_algo"], $value);
         return file_get_contents($this->config["paths"]["cache"] . "/" . $type_hash . "/" . $value_hash);
     }
     private function get_cache_mime($type, $value): string
     {
-        $type_hash = hash($this->cache_hash, $type);
-        $value_hash = hash($this->cache_hash, $value);
+        $type_hash = hash($this->config["cache"]["hash_algo"], $type);
+        $value_hash = hash($this->config["cache"]["hash_algo"], $value);
         return mime_content_type($this->config["paths"]["cache"] . "/" . $type_hash . "/" . $value_hash);
     }
     private function check_cache($type, $value, $expire): bool
     {
 
-        $type_hash = hash($this->cache_hash, $type);
-        $value_hash = hash($this->cache_hash, $value);
+        $type_hash = hash($this->config["cache"]["hash_algo"], $type);
+        $value_hash = hash($this->config["cache"]["hash_algo"], $value);
         if (!file_exists($this->config["paths"]["cache"] . "/" . $type_hash . "/" . $value_hash)) {
             return false;
         }
@@ -85,6 +87,7 @@ trait cache
 
     public function clear_cache()
     {
+        $this->clear_dir($this->config["paths"]["cache"]);
     }
 }
 
@@ -147,7 +150,7 @@ class user
         return json_decode(file_get_contents($this->config["paths"]["data"] . "/users/" . $this->id . "/publicKeyRing.json"), true);
     }
 
-    public function get_user_info()
+    public function get_user_info(): array
     {
         if ($this->status === false) {
             return $this->user_error_array;
@@ -155,7 +158,7 @@ class user
         $user_data = $this->user_data;
         $user_info = $user_data["data"]["info"];
         $user_info["user_id"] = $user_data["data"]["user_id"];
-        return array("type" => "user_info", "success" => true, "data" => $user_info);
+        return $user_info;
     }
 
     public function get_user_avatar(): array
@@ -597,6 +600,24 @@ trait core
             $this->set_cache("locate_ip_address", $ip, $data);
         }
         return json_decode($data, true);
+    }
+
+    public function rmdir($dir): bool
+    {
+        $files = array_diff(scandir($dir), array('.', '..'));
+        foreach ($files as $file) {
+            (is_dir("$dir/$file")) ? $this->rmdir("$dir/$file") : unlink("$dir/$file");
+        }
+        return rmdir($dir);
+    }
+
+    public function clear_dir($dir): bool
+    {
+        $files = array_diff(scandir($dir), array('.', '..'));
+        foreach ($files as $file) {
+            (is_dir("$dir/$file")) ? $this->rmdir("$dir/$file") : unlink("$dir/$file");
+        }
+        return true;
     }
 }
 

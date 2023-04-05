@@ -85,8 +85,8 @@ foreach ($allowed_files as $af) {
         exit();
     }
 }
-if (false) {
-    load_file("robots.txt");
+if ($url === "/status") {
+    include $synxit->config["paths"]["main"] . "/core/status.php";
 } else if ($url === "/api/auth") {
     include $synxit->config["paths"]["main"] . "/core/auth.php";
 } else if ($url === "/api/user") {
