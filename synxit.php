@@ -19,6 +19,20 @@ trait config
     }
 }
 
+trait security
+{
+    public function failed_auth(string $user, string $ip, $user_agent = null)
+    {
+        $blocked_ips = json_decode(file_get_contents($this->config["paths"]["data"] . "/blocked_ips.json"), true);
+        if (!isset($blocked_ips["failed_auth"][$ip])) {
+            $blocked_ips["failed_auth"][$ip] = array();
+            $blocked_ips["failed_auth"][$ip]["count"] = 1;
+        }
+        $blocked_ips["failed_auth"][$ip]["count"] += 1;
+        file_put_contents($this->config["paths"]["data"] . "/blocked_ips.json", json_encode($blocked_ips));
+    }
+}
+
 trait translate
 {
     public $lang = "de-de";
@@ -631,6 +645,7 @@ class synxit
     use \synxit\core\translate {
         \synxit\core\translate::__construct as private __translate_construct;
     }
+    use \synxit\core\security;
     use \synxit\core\cache;
     use \synxit\core\login;
     use \synxit\apps\files;
