@@ -31,6 +31,13 @@ trait security
         $blocked_ips["failed_auth"][$ip]["count"] += 1;
         file_put_contents($this->config["paths"]["data"] . "/blocked_ips.json", json_encode($blocked_ips));
     }
+    public function check_blacklist(string $ip): bool
+    {
+        if (in_array($ip, $this->config["security"]["ip"]["blacklist"])) {
+            return true;
+        }
+        return false;
+    }
 }
 
 trait translate
@@ -208,24 +215,33 @@ class error
     use \synxit\core\config {
         \synxit\core\config::__construct as private __config_construct;
     }
-    public function __construct(int $error_code = 5)
+    public function __construct(int $error_code = 0)
     {
         $this->__config_construct();
         $this->__translate_construct();
         $errors = array(
             0 => array(
                 "name" => "{__synxit_translate_unexpected_error}",
-                "text" => "{__synxit_translate_unexpected_error_text}"
-            ),
-            1 => array(
-                "name" => "{__synxit_translate_internal_error}",
-                "text" => "{__synxit_translate_internal_error_text}"
+                "text" => "{__synxit_translate_unexpected_error_text}",
+                "http_status" => 400
             ),
             5 => array(
+                "name" => "{__synxit_translate_internal_error}",
+                "text" => "{__synxit_translate_internal_error_text}",
+                "http_status" => 500
+            ),
+            3 => array(
                 "name" => "{__synxit_translate_access_denied_error}",
-                "text" => "{__synxit_translate_access_denied_error_text}"
+                "text" => "{__synxit_translate_access_denied_error_text}",
+                "http_status" => 403
+            ),
+            4 => array(
+                "name" => "{__synxit_translate_not_found_error}",
+                "text" => "{__synxit_translate_not_found_error_text}",
+                "http_status" => 404
             )
         );
+        http_response_code((int) $errors[$error_code]["http_status"]);
         $error_name = $errors[$error_code]["name"];
         $error_text = $errors[$error_code]["text"];
         $error_page = file_get_contents($this->config["paths"]["main"] . "/pages/error.html");
@@ -287,7 +303,7 @@ class logger
     }
     public function cleanup_log_files()
     {
-        $lifetime = $this->config["logging"]["log_lifetime"];
+        $lifetime = (int) $this->config["logging"]["log_lifetime"];
         $log_dir = scandir($this->config["paths"]["data"] . "/logs/");
         $log_dir = array_diff($log_dir, [".", ".."]);
         for ($i = 0; $i < $lifetime; $i++) {
@@ -661,3 +677,12 @@ class synxit
 }
 $synxit = new \synxit\synxit();
 $logger = new \synxit\core\logger();
+
+
+if ($synxit->config["logging"]["access_log"]) {
+    $logger->access();
+}
+if ($synxit->check_blacklist($_SERVER['REMOTE_ADDR'])) {
+    new \synxit\core\error(3);
+    exit;
+}

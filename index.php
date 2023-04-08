@@ -2,10 +2,6 @@
 require_once("synxit.php");
 $url = $_SERVER["PHP_SELF"];
 
-if ($synxit->config["logging"]["access_log"]) {
-    $logger->access();
-}
-
 //check if a session exists, if not one will be created
 if (isset($_COOKIE["synxit_session"])) {
     setcookie("synxit_session", $_COOKIE["synxit_session"], time() + 60 * 60 * 24, "/");
@@ -65,18 +61,19 @@ $allowed_files = array(
         "file" => "pages/signup.html"
     )
 );
-function load_file($f, $mime = null)
+function load_file(string $f, string $mime = null): void
 {
     global $synxit;
     if ($mime === null) {
         header("Content-Type: " . mime_content_type($f));
     } else {
-        header("Content-Type: " . $mime);
+        header("Content-Type: " . stripcslashes($mime));
     }
     header("Content-Length: " . filesize($f));
-    $c = file_get_contents($f);
-
-    echo $synxit->translate($c);
+    if (str_starts_with(realpath($f), $synxit->config["paths"]["main"])) {
+        $c = file_get_contents($f);
+        echo $synxit->translate($c);
+    }
 }
 
 foreach ($allowed_files as $af) {
@@ -106,5 +103,5 @@ if ($url === "/status") {
 } else if (preg_match("/\/avatar\/([a-zA-Z0-9.]+$)/", $url, $matches)) {
     include $synxit->config["paths"]["main"] . "/core/avatar.php";
 } else {
-    new \synxit\core\error();
+    new \synxit\core\error(4);
 }
