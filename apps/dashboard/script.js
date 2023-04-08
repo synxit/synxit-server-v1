@@ -134,3 +134,14 @@ var options = {
 };
 synxit("#ulist").clear();
 synxit("#ulist").createList(test, options);
+function update_dashboard_greeting() {
+  var hours = new Date().getHours();
+  var message =
+    hours < 12
+      ? "{__synxit_translate_good_morning}"
+      : hours < 18
+      ? "{__synxit_translate_good_afternoon}"
+      : "{__synxit_translate_good_evening}";
+  document.getElementById("dashboard-pre-greeting").innerText = message;
+}
+registerBackgroundService("app", 60 * 1000, update_dashboard_greeting);

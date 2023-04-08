@@ -491,6 +491,7 @@ function registerBackgroundService(type, delay, f) {
   } else if (type == "global") {
     _BackgroundServices.global.push(setInterval(f, delay));
   }
+  f();
 }
 
 synxit.prototype.init = function () {

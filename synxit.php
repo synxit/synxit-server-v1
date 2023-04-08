@@ -6,6 +6,9 @@ namespace synxit\core;
 
 trait config
 {
+    /**
+     * @var array $config a config array for the current synxit instance 
+     */
     public readonly array $config;
 
     function __construct()
@@ -13,6 +16,27 @@ trait config
         //load config
         include "config.php";
         $this->config = $config;
+    }
+}
+
+trait security
+{
+    public function failed_auth(string $user, string $ip, $user_agent = null)
+    {
+        $blocked_ips = json_decode(file_get_contents($this->config["paths"]["data"] . "/blocked_ips.json"), true);
+        if (!isset($blocked_ips["failed_auth"][$ip])) {
+            $blocked_ips["failed_auth"][$ip] = array();
+            $blocked_ips["failed_auth"][$ip]["count"] = 1;
+        }
+        $blocked_ips["failed_auth"][$ip]["count"] += 1;
+        file_put_contents($this->config["paths"]["data"] . "/blocked_ips.json", json_encode($blocked_ips));
+    }
+    public function check_blacklist(string $ip): bool
+    {
+        if (in_array($ip, $this->config["security"]["ip"]["blacklist"])) {
+            return true;
+        }
+        return false;
     }
 }
 
@@ -45,11 +69,10 @@ trait translate
 
 trait cache
 {
-    private string $cache_hash = "xxh128";
     private function set_cache($type, $value, $data): void
     {
-        $type_hash = hash($this->cache_hash, $type);
-        $value_hash = hash($this->cache_hash, $value);
+        $type_hash = hash($this->config["cache"]["hash_algo"], $type);
+        $value_hash = hash($this->config["cache"]["hash_algo"], $value);
         if (!is_dir($this->config["paths"]["cache"] . "/" . $type_hash)) {
             mkdir($this->config["paths"]["cache"] . "/" . $type_hash);
         }
@@ -58,21 +81,21 @@ trait cache
 
     private function get_cache($type, $value): string
     {
-        $type_hash = hash($this->cache_hash, $type);
-        $value_hash = hash($this->cache_hash, $value);
+        $type_hash = hash($this->config["cache"]["hash_algo"], $type);
+        $value_hash = hash($this->config["cache"]["hash_algo"], $value);
         return file_get_contents($this->config["paths"]["cache"] . "/" . $type_hash . "/" . $value_hash);
     }
     private function get_cache_mime($type, $value): string
     {
-        $type_hash = hash($this->cache_hash, $type);
-        $value_hash = hash($this->cache_hash, $value);
+        $type_hash = hash($this->config["cache"]["hash_algo"], $type);
+        $value_hash = hash($this->config["cache"]["hash_algo"], $value);
         return mime_content_type($this->config["paths"]["cache"] . "/" . $type_hash . "/" . $value_hash);
     }
     private function check_cache($type, $value, $expire): bool
     {
 
-        $type_hash = hash($this->cache_hash, $type);
-        $value_hash = hash($this->cache_hash, $value);
+        $type_hash = hash($this->config["cache"]["hash_algo"], $type);
+        $value_hash = hash($this->config["cache"]["hash_algo"], $value);
         if (!file_exists($this->config["paths"]["cache"] . "/" . $type_hash . "/" . $value_hash)) {
             return false;
         }
@@ -85,6 +108,7 @@ trait cache
 
     public function clear_cache()
     {
+        $this->clear_dir($this->config["paths"]["cache"]);
     }
 }
 
@@ -147,7 +171,7 @@ class user
         return json_decode(file_get_contents($this->config["paths"]["data"] . "/users/" . $this->id . "/publicKeyRing.json"), true);
     }
 
-    public function get_user_info()
+    public function get_user_info(): array
     {
         if ($this->status === false) {
             return $this->user_error_array;
@@ -155,7 +179,7 @@ class user
         $user_data = $this->user_data;
         $user_info = $user_data["data"]["info"];
         $user_info["user_id"] = $user_data["data"]["user_id"];
-        return array("type" => "user_info", "success" => true, "data" => $user_info);
+        return $user_info;
     }
 
     public function get_user_avatar(): array
@@ -191,24 +215,33 @@ class error
     use \synxit\core\config {
         \synxit\core\config::__construct as private __config_construct;
     }
-    public function __construct(int $error_code = 5)
+    public function __construct(int $error_code = 0)
     {
         $this->__config_construct();
         $this->__translate_construct();
         $errors = array(
             0 => array(
                 "name" => "{__synxit_translate_unexpected_error}",
-                "text" => "{__synxit_translate_unexpected_error_text}"
-            ),
-            1 => array(
-                "name" => "{__synxit_translate_internal_error}",
-                "text" => "{__synxit_translate_internal_error_text}"
+                "text" => "{__synxit_translate_unexpected_error_text}",
+                "http_status" => 400
             ),
             5 => array(
+                "name" => "{__synxit_translate_internal_error}",
+                "text" => "{__synxit_translate_internal_error_text}",
+                "http_status" => 500
+            ),
+            3 => array(
                 "name" => "{__synxit_translate_access_denied_error}",
-                "text" => "{__synxit_translate_access_denied_error_text}"
+                "text" => "{__synxit_translate_access_denied_error_text}",
+                "http_status" => 403
+            ),
+            4 => array(
+                "name" => "{__synxit_translate_not_found_error}",
+                "text" => "{__synxit_translate_not_found_error_text}",
+                "http_status" => 404
             )
         );
+        http_response_code((int) $errors[$error_code]["http_status"]);
         $error_name = $errors[$error_code]["name"];
         $error_text = $errors[$error_code]["text"];
         $error_page = file_get_contents($this->config["paths"]["main"] . "/pages/error.html");
@@ -270,7 +303,7 @@ class logger
     }
     public function cleanup_log_files()
     {
-        $lifetime = $this->config["logging"]["log_lifetime"];
+        $lifetime = (int) $this->config["logging"]["log_lifetime"];
         $log_dir = scandir($this->config["paths"]["data"] . "/logs/");
         $log_dir = array_diff($log_dir, [".", ".."]);
         for ($i = 0; $i < $lifetime; $i++) {
@@ -598,6 +631,24 @@ trait core
         }
         return json_decode($data, true);
     }
+
+    public function rmdir($dir): bool
+    {
+        $files = array_diff(scandir($dir), array('.', '..'));
+        foreach ($files as $file) {
+            (is_dir("$dir/$file")) ? $this->rmdir("$dir/$file") : unlink("$dir/$file");
+        }
+        return rmdir($dir);
+    }
+
+    public function clear_dir($dir): bool
+    {
+        $files = array_diff(scandir($dir), array('.', '..'));
+        foreach ($files as $file) {
+            (is_dir("$dir/$file")) ? $this->rmdir("$dir/$file") : unlink("$dir/$file");
+        }
+        return true;
+    }
 }
 
 namespace synxit;
@@ -610,6 +661,7 @@ class synxit
     use \synxit\core\translate {
         \synxit\core\translate::__construct as private __translate_construct;
     }
+    use \synxit\core\security;
     use \synxit\core\cache;
     use \synxit\core\login;
     use \synxit\apps\files;
@@ -625,3 +677,12 @@ class synxit
 }
 $synxit = new \synxit\synxit();
 $logger = new \synxit\core\logger();
+
+
+if ($synxit->config["logging"]["access_log"]) {
+    $logger->access();
+}
+if ($synxit->check_blacklist($_SERVER['REMOTE_ADDR'])) {
+    new \synxit\core\error(3);
+    exit;
+}
