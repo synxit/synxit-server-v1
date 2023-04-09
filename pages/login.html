@@ -19,16 +19,12 @@
                     </div>
                     <form onSubmit="login();return false;" action="">
                         <div style="margin-top: 20px;">
-                            <div><input autocomplete="username" class="synxit-login-input"
-                                    placeholder="{__synxit_translate_username}" id="synxit-login-user-value">
+                            <div><input autocomplete="username" class="synxit-login-input" placeholder="{__synxit_translate_username}" id="synxit-login-user-value">
                             </div>
-                            <div style="margin-top: 20px;"><input autocomplete="current-password" type="password"
-                                    placeholder="{__synxit_translate_password}" class="synxit-login-input"
-                                    id="synxit-login-password-value">
+                            <div style="margin-top: 20px;"><input autocomplete="current-password" type="password" placeholder="{__synxit_translate_password}" class="synxit-login-input" id="synxit-login-password-value">
                             </div>
                         </div>
-                        <div id="login-wrong-auth"
-                            style="height: auto;max-height: 0px; margin-top: 0px; color: #FF0000;overflow: hidden;transition: .2s;">
+                        <div id="login-wrong-auth" style="height: auto;max-height: 0px; margin-top: 0px; color: #FF0000;overflow: hidden;transition: .2s;">
                             <div>
                                 <b>{__synxit_translate_wrong_credentials}</b>
                             </div>
@@ -40,8 +36,7 @@
                             <div style="margin-top: 20px;">
                                 <a class="synxit-login-link" href="#webauthn"><b>Anmelden mit Webauthn</b></a>
                                 <br /><br />
-                                <a class="synxit-login-link"
-                                    href="#reset-password"><b>{__synxit_translate_forgot_password}</b></a>
+                                <a class="synxit-login-link" href="#reset-password"><b>{__synxit_translate_forgot_password}</b></a>
                             </div>
 
                         </div>
@@ -62,14 +57,12 @@
                     </div>
                     <div style="margin-top: 20px;">
                         <a href="#totp" style="text-decoration: none;">
-                            <div
-                                style="margin-top: 5px; padding: 15px; color: var(--text-color); text-align: left;border-radius: var(--round);background: var(--background-hover);cursor: pointer;">
+                            <div style="margin-top: 5px; padding: 15px; color: var(--text-color); text-align: left;border-radius: var(--round);background: var(--background-hover);cursor: pointer;">
                                 Einmalpasswort (TOTP)
                             </div>
                         </a>
                         <a href="#webauthn" style="text-decoration: none;">
-                            <div
-                                style="margin-top: 5px; padding: 15px; color: var(--text-color); text-align: left;border-radius: var(--round);background: var(--background-hover);cursor: pointer;">
+                            <div style="margin-top: 5px; padding: 15px; color: var(--text-color); text-align: left;border-radius: var(--round);background: var(--background-hover);cursor: pointer;">
                                 Geräte Anmeldung (WebAuthn)
                             </div>
                         </a>
@@ -86,8 +79,7 @@
                 <div class="synxit-login-box">
                     <div class="synxit-login-heading"><b>{__synxit_translate_reset_password}</b></div>
                     <div style="margin-top: 20px;">
-                        <div><input placeholder="{__synxit_translate_username}" autocomplete="username"
-                                class="synxit-login-input">
+                        <div><input placeholder="{__synxit_translate_username}" autocomplete="username" class="synxit-login-input">
                         </div>
                     </div>
                     <div style="margin-top: 20px;">
@@ -107,13 +99,11 @@
                 <div class="synxit-login-box">
                     <div class="synxit-login-heading"><b>Einmalpasswort</b></div>
                     <div style="margin-top: 20px;">
-                        <div><input id="synxit-login-totp-value" placeholder="Einmalpasswort" inputmode="numeric"
-                                onkeypress="totp_key_press(event, this);" autocomplete="off" class="synxit-login-input">
+                        <div><input id="synxit-login-totp-value" placeholder="Einmalpasswort" inputmode="numeric" onkeypress="totp_key_press(event, this);" autocomplete="off" class="synxit-login-input">
                         </div>
                     </div>
                     <div style="margin-top: 20px;">
-                        <button onclick="validate_totp(document.getElementById('synxit-login-totp-value').value)"
-                            class="synxit-login-button">
+                        <button onclick="validate_totp(document.getElementById('synxit-login-totp-value').value)" class="synxit-login-button">
                             {__synxit_translate_login} <img src="/static/img/next-dark.svg">
                         </button>
                         <div style="margin-top: 20px;">
@@ -150,21 +140,19 @@
         </div>
     </div>
     <div class="synxit-login-footer">
-        <b><a class="synxit-login-link-dark" href="/privacy/">{__synxit_translate_privacy}</a> - <a
-                class="synxit-login-link-dark" href="/imprint/">{__synxit_translate_imprint}</a></b>
+        <b><a class="synxit-login-link-dark" href="/privacy/">{__synxit_translate_privacy}</a> - <a class="synxit-login-link-dark" href="/imprint/">{__synxit_translate_imprint}</a></b>
     </div>
 </body>
 <script type="text/javascript" src="/static/js/synxit.js"></script>
 <script type="text/javascript" src="/static/js/qrcode.js"></script>
 
 <script>
-    new QRCode(document.getElementById("qrcode"), {
-        width: 800,
-        height: 800,
-        colorDark: '#000',
-        colorLight: '#fff',
-        correctLevel: QRCode.CorrectLevel.H
-    }).makeCode("e3b98a4da31a127d4bde6e43033f66ba274cab0eb7eb1c70ec41402bf6273dd8e3b98a4da31a127d4bde6e43033f66ba274cab0eb7eb1c70ec41402bf6273dd8");
+    document.getElementById("qrcode").append(QRCode({
+        msg: 'e3b98a4da31a127d4bde6e43033f66ba274cab0eb7eb1c70ec41402bf6273dd8e3b98a4da31a127d4bde6e43033f66ba274cab0eb7eb1c70ec41402bf6273dd8',
+        pad: 2,
+        ecl: "H",
+        pal: ["#181818", "#FFF"]
+    }));
 
     function totp_key_press(ev, t) {
         if (isNaN(ev.key) || t.value.length >= 6) {
@@ -175,12 +163,14 @@
         }
 
     }
+
     function show(e) {
         e.style.display = "flex";
         setTimeout(() => {
             e.classList.remove("hide");
         }, 10);
     }
+
     function hide(e) {
         e.classList.add("hide")
     }
@@ -195,6 +185,7 @@
     synxit_login_require_2FA = document.getElementById("synxit-login-require-2FA");
 
     synxit_login_totp = document.getElementById("synxit-login-totp");
+
     function load() {
         hide(synxit_login_main)
         hide(synxit_login_pw_reset);
@@ -235,7 +226,7 @@
         let url = "/api/auth";
         xhr.open("POST", url, true);
         xhr.setRequestHeader("Content-Type", "application/json");
-        xhr.onreadystatechange = function () {
+        xhr.onreadystatechange = function() {
             if (xhr.readyState === 4 && xhr.status === 200) {
                 var out = JSON.parse(xhr.responseText);
                 if (out["success"]) {
@@ -246,7 +237,12 @@
                 callback(out);
             }
         };
-        var data = JSON.stringify({ "function": "validate_challenge", "data": { "challenge": hash } });
+        var data = JSON.stringify({
+            "function": "validate_challenge",
+            "data": {
+                "challenge": hash
+            }
+        });
         xhr.send(data);
     }
 
@@ -255,13 +251,18 @@
         let url = "/api/auth";
         xhr.open("POST", url, true);
         xhr.setRequestHeader("Content-Type", "application/json");
-        xhr.onreadystatechange = function () {
+        xhr.onreadystatechange = function() {
             if (xhr.readyState === 4 && xhr.status === 200) {
                 var out = JSON.parse(xhr.responseText);
                 callback(out);
             }
         };
-        var data = JSON.stringify({ "function": "auth_totp", "data": { "totp": totp } });
+        var data = JSON.stringify({
+            "function": "auth_totp",
+            "data": {
+                "totp": totp
+            }
+        });
         xhr.send(data);
     }
     async function challenge_result(out) {
@@ -288,12 +289,13 @@
             document.getElementById("synxit-login-password-value").value = "";
         }
     }
+
     function get_challenge(user, password) {
         let xhr = new XMLHttpRequest();
         let url = "/api/auth";
         xhr.open("POST", url, true);
         xhr.setRequestHeader("Content-Type", "application/json");
-        xhr.onreadystatechange = function () {
+        xhr.onreadystatechange = function() {
             if (xhr.readyState === 4 && xhr.status === 200) {
                 var out = JSON.parse(xhr.responseText);
                 if (out["success"]) {
@@ -313,7 +315,12 @@
 
             }
         };
-        var data = JSON.stringify({ "function": "get_challenge", "data": { "user": user } });
+        var data = JSON.stringify({
+            "function": "get_challenge",
+            "data": {
+                "user": user
+            }
+        });
         xhr.send(data);
     }
     telemetry("client", "debug", "synxit/telemetry loaded successfully");
