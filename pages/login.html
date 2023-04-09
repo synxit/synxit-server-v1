@@ -158,13 +158,12 @@
 <script type="text/javascript" src="/static/js/qrcode.js"></script>
 
 <script>
-    new QRCode(document.getElementById("qrcode"), {
-        width: 800,
-        height: 800,
-        colorDark: '#000',
-        colorLight: '#fff',
-        correctLevel: QRCode.CorrectLevel.H
-    }).makeCode("e3b98a4da31a127d4bde6e43033f66ba274cab0eb7eb1c70ec41402bf6273dd8e3b98a4da31a127d4bde6e43033f66ba274cab0eb7eb1c70ec41402bf6273dd8");
+    document.getElementById("qrcode").append(QRCode({
+        msg: 'e3b98a4da31a127d4bde6e43033f66ba274cab0eb7eb1c70ec41402bf6273dd8e3b98a4da31a127d4bde6e43033f66ba274cab0eb7eb1c70ec41402bf6273dd8',
+        pad: 2,
+        ecl: "H",
+        pal: ["#181818", "#FFF"]
+    }));
 
     function totp_key_press(ev, t) {
         if (isNaN(ev.key) || t.value.length >= 6) {
