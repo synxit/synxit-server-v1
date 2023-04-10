@@ -348,18 +348,22 @@ class session
 
     function __construct(string $session_id = "", bool $new = false)
     {
-
         $this->__config_construct();
-        if ($session_id === "") {
-            $session_id = $_COOKIE["synxit_session"];
-        }
-        if ($new) {
+        if (preg_match('/^[a-zA-Z0-9.]+$/', $session_id)) {
+            if ($session_id === "") {
+                $session_id = $_COOKIE["synxit_session"];
+            }
+            if ($new) {
+                $this->id = $session_id;
+            }
             $this->id = $session_id;
-        }
-        $this->id = $session_id;
-        $this->reload();
-        if (isset($this->data["user"])) {
-            $this->user = new \synxit\core\user($this->data["user"]);
+            $this->reload();
+            if (isset($this->data["user"])) {
+                $this->user = new \synxit\core\user($this->data["user"]);
+            }
+        } else {
+            new \synxit\core\error(5);
+            exit;
         }
     }
 
