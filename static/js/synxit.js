@@ -826,7 +826,7 @@ function chunkSubstr(str, size) {
   return chunks;
 }
 
-function uploadFiles(e, callback) {
+function uploadFilesToFileChunks(e, aesKey, callback) {
   // Get a reference to the file
   const file = e.target.files[0];
 
@@ -834,26 +834,20 @@ function uploadFiles(e, callback) {
   const reader = new FileReader();
   reader.onloadend = async () => {
     // Use a regex to remove data url part
-    const aesKey = await importAESCryptoKey(
-      "26cc700396b6260a6024450b765c0c6c10efb9c7f3b049e60b5f0cfc7bb42754"
-    );
     const resultSplit = reader.result.split(",");
     const base64String = resultSplit[1];
     const fileChunks = chunkSubstr(base64String, 1024 * 8);
     var r = [];
     r.push(JSON.parse(await encryptAes(resultSplit[0], aesKey)));
-    await fileChunks.forEach(async (e) => {
-      r.push(JSON.parse(await encryptAes(e, aesKey)));
-    });
+    for (let i = 0; i < fileChunks.length; i++) {
+      r.push(JSON.parse(await encryptAes(fileChunks[i], aesKey)));
+    }
     callback(r);
   };
   reader.readAsDataURL(file);
 }
 
-async function decrypt(c, callback) {
-  const aesKey = await importAESCryptoKey(
-    "26cc700396b6260a6024450b765c0c6c10efb9c7f3b049e60b5f0cfc7bb42754"
-  );
+async function decryptFileChunks(c, aesKey, callback) {
   var out = (await decryptAes(JSON.stringify(c[0]), aesKey)) + ",";
   for (let i = 1; i < c.length; i++) {
     out += await decryptAes(JSON.stringify(c[i]), aesKey);

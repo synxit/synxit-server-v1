@@ -501,6 +501,43 @@ trait files
             }
         }
     }
+
+    public function parse_virtual_filesystem_constructor(array $vfsc): array|false
+    {
+        $return_array = array();
+        $return_array["root"] = [];
+        for ($i = 0; $i < count($vfsc); $i++) {
+            $vp = $this->split_virtual_path($vfsc[$i]["vp"]);
+            if ($vp[count($vp) - 1] === "") {
+                unset($vp[count($vp) - 1]);
+                $tmp = &$this->walk_path($return_array["root"], $vp);
+                $tmp = array();
+            } else {
+                $tmp = &$this->walk_path($return_array["root"], $vp);
+                $tmp = $vfsc[$i]["id"];
+            }
+        }
+        echo json_encode($return_array, JSON_PRETTY_PRINT);
+        return false;
+    }
+    private function split_virtual_path(string $vp): array
+    {
+        $return_array = [];
+        $exp_virtual_path = explode("/", $vp);
+        array_shift($exp_virtual_path);
+        for ($i = 0; $i < count($exp_virtual_path); $i++) {
+            array_push($return_array, $exp_virtual_path[$i]);
+        }
+        return $return_array;
+    }
+    private function &walk_path(array &$root, array $path)
+    {
+        $cursor = &$root;
+        foreach ($path as $e) {
+            $cursor = &$cursor[$e];
+        }
+        return $cursor;
+    }
 }
 
 
