@@ -538,6 +538,15 @@ trait files
         }
         return $cursor;
     }
+    public function upload_file_data_chunk(string $user_id, int $file_id, int $chunk_id, string $content): bool
+    {
+        if ($this->isJson($content) && preg_match('/^[a-zA-Z0-9.]+$/', $user_id)) {
+            file_put_contents($this->config["paths"]["data"] . "/users/" . $user_id . "/files/" . $file_id . "-" . dechex($chunk_id) . ".json", $content);
+            return true;
+        } else {
+            return false;
+        }
+    }
 }
 
 
@@ -689,6 +698,12 @@ trait core
             (is_dir("$dir/$file")) ? $this->rmdir("$dir/$file") : unlink("$dir/$file");
         }
         return true;
+    }
+
+    function isJson($string)
+    {
+        json_decode($string);
+        return json_last_error() === JSON_ERROR_NONE;
     }
 }
 

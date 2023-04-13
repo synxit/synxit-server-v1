@@ -86,6 +86,8 @@ if ($url === "/status") {
     include $synxit->config["paths"]["main"] . "/core/status.php";
 } else if ($url === "/api/auth") {
     include $synxit->config["paths"]["main"] . "/core/auth.php";
+} else if ($url === "/api/files") {
+    include $synxit->config["paths"]["main"] . "/core/files.php";
 } else if ($url === "/api/user") {
     include $synxit->config["paths"]["main"] . "/core/user.php";
 } else if (preg_match("/\/apps\/([a-z]\w+)\/index.html/", $url, $matches)) {
