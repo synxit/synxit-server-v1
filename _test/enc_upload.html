@@ -10,8 +10,11 @@
 </head>
 </head>
 
-<body class="synxit-body">
+<body class="synxit-body" style="color:#ccc">
+    <h1>Upload File encrypted</h1>
     <input type="file" />
+
+    <h1>Download the file</h1>
 </body>
 <script src="/static/js/synxit.js"></script>
 <script>
@@ -33,24 +36,44 @@
         );
         fileInput.addEventListener('change', (e) => {
             uploadFilesToFileChunks(e, aesKey, async (x) => {
+                await delete_file(1);
                 var c = [];
                 var k = 0;
                 for (let i = 0; i < x.length; i++) {
-                    if (c.length != 100) {
-                        c.push(x[i]);
-                    } else {
+                    c.push(x[i]);
+                    if (c.length == 100) {
                         await upload_file_data_chunk(1, k, c);
                         c = [];
                         k++;
                     }
                 }
-                if (c == []) {
+                if (c !== []) {
                     await upload_file_data_chunk(1, k, c);
+                    c = [];
+                    k++;
                 }
+                console.log(k);
             });
         });
+
     }
     main();
+    async function decrypt(file, name, size) {
+        const aesKey = await importAESCryptoKey(
+            "26cc700396b6260a6024450b765c0c6c10efb9c7f3b049e60b5f0cfc7bb42754"
+        );
+        var x = [];
+        for (let i = 0; i < size; i++) {
+            var chunk = (await get_file_data_chunk(file, i))["data"];
+            for (let k = 0; k < chunk.length; k++) {
+                x.push(chunk[k]);
+            }
+        }
+        decryptFileChunks(x, aesKey, (v) => {
+            downloadURI(v, name);
+        });
+
+    }
 </script>
 
 </html>

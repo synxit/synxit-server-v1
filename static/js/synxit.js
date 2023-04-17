@@ -855,6 +855,66 @@ async function decryptFileChunks(c, aesKey, callback) {
   callback(out);
 }
 
+async function upload_file_data_chunk(file, chunk, content) {
+  let url = "/api/files";
+  var data = JSON.stringify({
+    function: "upload_file_chunk",
+    data: {
+      file: file,
+      chunk: chunk,
+      content: content,
+    },
+  });
+  return await makeRequest(url, data);
+}
+
+async function delete_file(file) {
+  let url = "/api/files";
+  var data = JSON.stringify({
+    function: "delete_file",
+    data: {
+      file: file,
+    },
+  });
+  return await makeRequest(url, data);
+}
+
+async function get_file_data_chunk(file, chunk) {
+  let url = "/api/files";
+  var data = JSON.stringify({
+    function: "get_file_chunk",
+    data: {
+      file: file,
+      chunk: chunk,
+    },
+  });
+  return await makeRequest(url, data);
+}
+
+function makeRequest(url, data) {
+  return new Promise(function (resolve, reject) {
+    let xhr = new XMLHttpRequest();
+    xhr.open("POST", url);
+    xhr.onload = function () {
+      if (this.status >= 200 && this.status < 300) {
+        resolve(JSON.parse(xhr.response));
+      } else {
+        reject({
+          status: this.status,
+          statusText: xhr.statusText,
+        });
+      }
+    };
+    xhr.onerror = function () {
+      reject({
+        status: this.status,
+        statusText: xhr.statusText,
+      });
+    };
+    xhr.send(data);
+  });
+}
+
 function time_ago(time) {
   switch (typeof time) {
     case "number":
