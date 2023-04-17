@@ -59,6 +59,12 @@ $allowed_files = array(
             "/signup"
         ],
         "file" => "pages/signup.html"
+    ),
+    array(
+        "url" => [
+            "/_test/enc_upload.html",
+        ],
+        "file" => "_test/enc_upload.html"
     )
 );
 function load_file(string $f, string $mime = null): void
@@ -86,6 +92,8 @@ if ($url === "/status") {
     include $synxit->config["paths"]["main"] . "/core/status.php";
 } else if ($url === "/api/auth") {
     include $synxit->config["paths"]["main"] . "/core/auth.php";
+} else if ($url === "/api/session") {
+    include $synxit->config["paths"]["main"] . "/core/session.php";
 } else if ($url === "/api/files") {
     include $synxit->config["paths"]["main"] . "/core/files.php";
 } else if ($url === "/api/user") {
