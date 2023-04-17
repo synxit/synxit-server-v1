@@ -1,5 +1,34 @@
 <?php
 
+/**
+ *                                                    88
+ *                                                    ""    ,d
+ *                                                          88
+ *  ,adPPYba,  8b       d8  8b,dPPYba,   8b,     ,d8  88  MM88MMM
+ *  I8[    ""  `8b     d8'  88P'   `"8a   `Y8, ,8P'   88    88
+ *   `"Y8ba,    `8b   d8'   88       88     )888(     88    88
+ *  aa    ]8I    `8b,d8'    88       88   ,d8" "8b,   88    88,
+ *  `"YbbdP"'      Y88'     88       88  8P'     `Y8  88    "Y888
+ *                 d8'
+ *                d8'
+ * 
+ * @copyright Copyright (c) 2023, Lennis Jaumann <lennis.jaumann@synxit.de>
+ *
+ * @license AGPL-3.0
+ *
+ * This code is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License, version 3,
+ * as published by the Free Software Foundation.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU Affero General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License, version 3,
+ * along with this program. If not, see <http://www.gnu.org/licenses/>
+ */
+
 declare(strict_types=1);
 
 namespace synxit\core;
@@ -317,15 +346,7 @@ class logger
     }
     public function access(): void
     {
-        fputs(
-            $this->file_pointer,
-            date("d.m.Y, H:i:s", time()) .
-                ", " . $_SERVER['REMOTE_ADDR'] .
-                ", " . $_SERVER['REQUEST_METHOD'] .
-                ", " . $_SERVER['PHP_SELF'] .
-                ", " . $_SERVER['HTTP_USER_AGENT'] .
-                ", " . $_SERVER['HTTP_REFERER'] . "\n"
-        );
+        fputs($this->file_pointer, date("d.m.Y, H:i:s", time()) . ", " . $_SERVER['REMOTE_ADDR'] . ", " . $_SERVER['REQUEST_METHOD'] . ", " . $_SERVER['PHP_SELF'] . ", " . $_SERVER['HTTP_USER_AGENT'] . ", " . $_SERVER['HTTP_REFERER'] . "\n");
     }
     public function __destruct()
     {
@@ -540,9 +561,33 @@ trait files
     }
     public function upload_file_data_chunk(string $user_id, int $file_id, int $chunk_id, string $content): bool
     {
-        if ($this->isJson($content) && preg_match('/^[a-zA-Z0-9.]+$/', $user_id)) {
-            file_put_contents($this->config["paths"]["data"] . "/users/" . $user_id . "/files/" . $file_id . "-" . dechex($chunk_id) . ".json", $content);
+        if ($this->isJson($content) && $this->validate_user($user_id)) {
+            if (!is_dir($this->config["paths"]["data"] . "/users/" . $user_id . "/files/" . $file_id)) {
+                mkdir($this->config["paths"]["data"] . "/users/" . $user_id . "/files/" . $file_id);
+            }
+            if (file_put_contents($this->config["paths"]["data"] . "/users/" . $user_id . "/files/" . $file_id . "/" . dechex($chunk_id) . ".json", $content)) {
+                return false;
+            }
             return true;
+        } else {
+            return false;
+        }
+    }
+    public function delete_file(string $user_id, int $file_id): bool
+    {
+        if ($this->validate_user($user_id)) {
+            if (is_dir($this->config["paths"]["data"] . "/users/" . $user_id . "/files/" . $file_id)) {
+                $this->rmdir($this->config["paths"]["data"] . "/users/" . $user_id . "/files/" . $file_id);
+            }
+            return true;
+        } else {
+            return false;
+        }
+    }
+    public function get_file_data_chunk(string $user_id, int $file_id, int $chunk_id): array|false
+    {
+        if ($this->validate_user($user_id)) {
+            return json_decode(file_get_contents($this->config["paths"]["data"] . "/users/" . $user_id . "/files/" . $file_id . "/" . dechex($chunk_id) . ".json"));
         } else {
             return false;
         }
@@ -574,38 +619,7 @@ trait core
     private function base32_decode(string $b32): string
     {
         $lut = array(
-            "A" => 0,
-            "B" => 1,
-            "C" => 2,
-            "D" => 3,
-            "E" => 4,
-            "F" => 5,
-            "G" => 6,
-            "H" => 7,
-            "I" => 8,
-            "J" => 9,
-            "K" => 10,
-            "L" => 11,
-            "M" => 12,
-            "N" => 13,
-            "O" => 14,
-            "P" => 15,
-            "Q" => 16,
-            "R" => 17,
-            "S" => 18,
-            "T" => 19,
-            "U" => 20,
-            "V" => 21,
-            "W" => 22,
-            "X" => 23,
-            "Y" => 24,
-            "Z" => 25,
-            "2" => 26,
-            "3" => 27,
-            "4" => 28,
-            "5" => 29,
-            "6" => 30,
-            "7" => 31
+            "A" => 0, "B" => 1, "C" => 2, "D" => 3, "E" => 4, "F" => 5, "G" => 6, "H" => 7, "I" => 8, "J" => 9, "K" => 10, "L" => 11, "M" => 12, "N" => 13, "O" => 14, "P" => 15, "Q" => 16, "R" => 17, "S" => 18, "T" => 19, "U" => 20, "V" => 21, "W" => 22, "X" => 23, "Y" => 24, "Z" => 25, "2" => 26, "3" => 27, "4" => 28, "5" => 29, "6" => 30, "7" => 31
         );
 
         $b32    = strtoupper($b32);
@@ -676,7 +690,7 @@ trait core
         if ($this->check_cache("locate_ip_address", $ip, 5 * 60 * 60)) {
             $data = $this->get_cache("locate_ip_address", $ip);
         } else {
-            $data = file_get_contents("http://ip-api.com/json/{$ip}");
+            $data = file_get_contents("https://ipinfo.io/json/{$ip}");
             $this->set_cache("locate_ip_address", $ip, $data);
         }
         return json_decode($data, true);
