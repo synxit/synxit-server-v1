@@ -108,6 +108,31 @@ a {
   margin: 10px;
 }
 
+.synxit-progress-bar {
+  height: 5px;
+  width: calc(100% - 30px);
+  border-radius: 2.5px;
+  background-color: var(--background-hover);
+  margin: 12.5px 15px;
+}
+
+.synxit-progress-bar>.synxit-progress {
+  width: 0%;
+  border-radius: 2.5px;
+  height: 100%;
+  background: #FF9100;
+}
+
+.synxit-progress-bar.success>.synxit-progress {
+  width: 100%;
+  background: #00cc00;
+}
+
+.synxit-progress-bar.aborted>.synxit-progress {
+  width: 100%;
+  background: #cc0000;
+}
+
 .dashboard-widget-container {
   display: flex;
   justify-content: center;
