@@ -485,6 +485,9 @@ _BackgroundServices = {
   currentApp: [],
   global: [],
 };
+
+_BackgroundProgresses = [];
+
 function registerBackgroundService(type, delay, f) {
   if (type == "app") {
     _BackgroundServices.currentApp.push(setInterval(f, delay));
@@ -492,6 +495,26 @@ function registerBackgroundService(type, delay, f) {
     _BackgroundServices.global.push(setInterval(f, delay));
   }
   f();
+}
+
+function update_file_top_bar(path) {
+  var topbar_path = document.getElementById("file-top-bar-path");
+  topbar_path.innerHTML = "";
+  function add_separator() {
+    var separator = document.createElement("img");
+    separator.src = "/static/img/sub_dir.svg";
+    separator.draggable = false;
+    topbar_path.append(separator);
+  }
+  const path_parts = path.split("/");
+  path_parts.forEach((e) => {
+    if (e !== "") {
+      add_separator();
+      var folder = document.createElement("div");
+      folder.innerText = e.replace("%20", " ");
+      topbar_path.append(folder);
+    }
+  });
 }
 
 synxit.prototype.init = function () {
@@ -512,7 +535,7 @@ synxit.prototype.init = function () {
       document.querySelector("#synxit-page-content").innerHTML = xhr.response;
       include("/apps/chats/script.js");
     };
-  } else if (hash == "#/files") {
+  } else if (hash.startsWith("#/files")) {
     let resURL = "/apps/files/index.html";
     const xhr = new XMLHttpRequest();
     xhr.open("GET", resURL, true);
