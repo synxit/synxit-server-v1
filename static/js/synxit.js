@@ -421,6 +421,47 @@ synxit.prototype.addOptionMenu = function (a = [], target_element) {
   return this;
 };
 
+function list_file_vfsc(path_tree, path) {
+  if (path.length == 0) {
+    return path_tree;
+  }
+  function get_path(obj, [prop, ...rest]) {
+    if (!rest.length) {
+      return obj[prop];
+    } else {
+      return get_path(obj[prop], rest);
+    }
+  }
+  var x = ["_content"];
+  for (let i = 0; i < path.length - 1; i++) {
+    x.push(path[i]);
+    x.push("_content");
+  }
+  x.push(path[path.length - 1]);
+  return get_path(path_tree, x);
+}
+
+function delete_file_vfsc(path_tree, path) {
+  if (path.length == 0) {
+    return path_tree;
+  }
+  function delete_path(obj, [prop, ...rest]) {
+    if (!rest.length) {
+      delete obj[prop];
+      return true;
+    } else {
+      return delete_path(obj[prop], rest);
+    }
+  }
+  var x = ["_content"];
+  for (let i = 0; i < path.length - 1; i++) {
+    x.push(path[i]);
+    x.push("_content");
+  }
+  x.push(path[path.length - 1]);
+  return delete_path(path_tree, x);
+}
+
 synxit.prototype.showNotification = function (
   title,
   type,
@@ -506,13 +547,16 @@ function update_file_top_bar(path) {
     separator.draggable = false;
     topbar_path.append(separator);
   }
+  var link = "#/files/";
   const path_parts = path.split("/");
   path_parts.forEach((e) => {
     if (e !== "") {
+      link += e.replace("%20", " ") + "/";
       add_separator();
-      var folder = document.createElement("div");
-      folder.innerText = e.replace("%20", " ");
-      topbar_path.append(folder);
+      var link_el = document.createElement("a");
+      link_el.href = link;
+      link_el.innerText = e.replace("%20", " ");
+      topbar_path.append(link_el);
     }
   });
 }

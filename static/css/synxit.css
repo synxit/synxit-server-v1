@@ -201,15 +201,17 @@ a {
   overflow-x: none
 }
 
-.synxit-file-topbar>div>div {
+.synxit-file-topbar>div>a {
   padding: 0 5px;
   border-radius: var(--round);
   cursor: pointer;
   user-select: none;
   transition: var(--transition);
+  text-decoration: none;
+  color: var(--text-color)
 }
 
-.synxit-file-topbar>div>div:hover {
+.synxit-file-topbar>div>a:hover {
   background: var(--background-hover);
 }
 
