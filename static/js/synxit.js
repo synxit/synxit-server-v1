@@ -527,6 +527,17 @@ _BackgroundServices = {
   global: [],
 };
 
+synxit.prototype.showLoader = function () {
+  const outer = document.createElement("div");
+  outer.classList.add("spin-container");
+  const inner1 = document.createElement("div");
+  const inner2 = document.createElement("div");
+  outer.append(inner1);
+  outer.append(inner2);
+  this.element.append(outer);
+  return this;
+};
+
 _BackgroundProgresses = [];
 
 function registerBackgroundService(type, delay, f) {
