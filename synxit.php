@@ -234,6 +234,34 @@ class user
         }
         return array("type" => "user_info", "success" => true, "data" => $data);
     }
+    public function update_vfsc(array $vfsc)
+    {
+        file_put_contents($this->config["paths"]["data"] . "/users/" . $this->id . "/files/vfsc.json", json_encode($vfsc));
+    }
+
+    public function get_vfsc(): array
+    {
+        return json_decode(file_get_contents($this->config["paths"]["data"] . "/users/" . $this->id . "/files/vfsc.json"), true);
+    }
+
+    public function upload_file_data_chunk(int $file_id, int $chunk_id, array $content): bool
+    {
+        if (!is_dir($this->config["paths"]["data"] . "/users/" . $this->id . "/files/" . $file_id)) {
+            mkdir($this->config["paths"]["data"] . "/users/" . $this->id . "/files/" . $file_id);
+        }
+        file_put_contents($this->config["paths"]["data"] . "/users/" . $this->id . "/files/" . $file_id . "/" . dechex($chunk_id) . ".json", $content);
+        return true;
+    }
+    public function delete_file(int $file_id): void
+    {
+        if (is_dir($this->config["paths"]["data"] . "/users/" . $this->id . "/files/" . $file_id)) {
+            $this->rmdir($this->config["paths"]["data"] . "/users/" . $this->id . "/files/" . $file_id);
+        }
+    }
+    public function get_file_data_chunk(int $file_id, int $chunk_id): array|false
+    {
+        return json_decode(file_get_contents($this->config["paths"]["data"] . "/users/" . $this->id . "/files/" . $file_id . "/" . dechex($chunk_id) . ".json"));
+    }
 }
 
 class error
@@ -490,108 +518,6 @@ namespace synxit\apps;
 
 trait files
 {
-    public function get_user_file_list($user, $path = "")
-    {
-        $valid_user = $this->validate_user($user);
-
-        if ($valid_user["success"] && $valid_user["type"] == "user_id") {
-            $user_dir = realpath($this->config["paths"]["data"] . "/users/" . $valid_user["data"] . "/files");
-            $work_dir = realpath($user_dir . $path);
-            if (str_starts_with($work_dir, $user_dir)) {
-                if (is_dir($work_dir)) {
-                    $dir = scandir($work_dir);
-                    $r = [];
-                    $r["meta"] = array("path" => str_replace($user_dir, "", $work_dir), "timestamp" => time());
-                    $r["content"] = [];
-                    $dir = array_diff($dir, array(".", ".."));
-                    foreach ($dir as $f) {
-                        $tmp = array("id" => $f, "last_modify" => filemtime($work_dir . "/" . $f));
-                        if (is_dir($work_dir . "/" . $f)) {
-                            $tmp["type"] = mime_content_type($work_dir . "/" . $f);
-                        }
-                        $r["content"][] = $tmp;
-                        unset($tmp);
-                    }
-
-                    return array("success" => true, "type" => "file_list", "data" => $r);
-                } else {
-                    return array("success" => false, "error" => array("msg" => "Folder not found"));
-                }
-            } else {
-                return array("success" => false, "error" => array("msg" => "Path Traversal Attack detected"));
-            }
-        }
-    }
-
-    public function parse_virtual_filesystem_constructor(array $vfsc): array|false
-    {
-        $return_array = array();
-        $return_array["root"] = [];
-        for ($i = 0; $i < count($vfsc); $i++) {
-            $vp = $this->split_virtual_path($vfsc[$i]["vp"]);
-            if ($vp[count($vp) - 1] === "") {
-                unset($vp[count($vp) - 1]);
-                $tmp = &$this->walk_path($return_array["root"], $vp);
-                $tmp = array();
-            } else {
-                $tmp = &$this->walk_path($return_array["root"], $vp);
-                $tmp = $vfsc[$i]["id"];
-            }
-        }
-        echo json_encode($return_array, JSON_PRETTY_PRINT);
-        return false;
-    }
-    private function split_virtual_path(string $vp): array
-    {
-        $return_array = [];
-        $exp_virtual_path = explode("/", $vp);
-        array_shift($exp_virtual_path);
-        for ($i = 0; $i < count($exp_virtual_path); $i++) {
-            array_push($return_array, $exp_virtual_path[$i]);
-        }
-        return $return_array;
-    }
-    private function &walk_path(array &$root, array $path)
-    {
-        $cursor = &$root;
-        foreach ($path as $e) {
-            $cursor = &$cursor[$e];
-        }
-        return $cursor;
-    }
-    public function upload_file_data_chunk(string $user_id, int $file_id, int $chunk_id, string $content): bool
-    {
-        if ($this->isJson($content) && $this->validate_user($user_id)) {
-            if (!is_dir($this->config["paths"]["data"] . "/users/" . $user_id . "/files/" . $file_id)) {
-                mkdir($this->config["paths"]["data"] . "/users/" . $user_id . "/files/" . $file_id);
-            }
-            if (file_put_contents($this->config["paths"]["data"] . "/users/" . $user_id . "/files/" . $file_id . "/" . dechex($chunk_id) . ".json", $content)) {
-                return false;
-            }
-            return true;
-        } else {
-            return false;
-        }
-    }
-    public function delete_file(string $user_id, int $file_id): bool
-    {
-        if ($this->validate_user($user_id)) {
-            if (is_dir($this->config["paths"]["data"] . "/users/" . $user_id . "/files/" . $file_id)) {
-                $this->rmdir($this->config["paths"]["data"] . "/users/" . $user_id . "/files/" . $file_id);
-            }
-            return true;
-        } else {
-            return false;
-        }
-    }
-    public function get_file_data_chunk(string $user_id, int $file_id, int $chunk_id): array|false
-    {
-        if ($this->validate_user($user_id)) {
-            return json_decode(file_get_contents($this->config["paths"]["data"] . "/users/" . $user_id . "/files/" . $file_id . "/" . dechex($chunk_id) . ".json"));
-        } else {
-            return false;
-        }
-    }
 }
 
 
