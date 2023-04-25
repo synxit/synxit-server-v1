@@ -52,35 +52,17 @@ function setClass(elem, className, cond) {
 class Popup {
   constructor(getMsgFunc, changeFunc, retryFunc) {
     this.getMsgFunc = getMsgFunc;
-    this.enabled = document.getElementById("enabled");
+    this.enabled = document.getElementById("enable-snowflake");
     this.enabled.addEventListener("change", changeFunc);
     this.retry = document.getElementById("retry");
     this.retry.addEventListener("click", () => {
-      this.setStatusDesc(getMsgFunc("popupRetrying"));
       this.setRetry(false);
       setTimeout(retryFunc, 1000); // Just some UI feedback
     });
-    this.div = document.getElementById("active");
-    this.statustext = document.getElementById("statustext");
-    this.statusdesc = document.getElementById("statusdesc");
-    this.img = document.getElementById("statusimg");
-    this.button = document.querySelector(".button");
-  }
-  setEnabled(enabled) {
-    setClass(this.img, "on", enabled);
-  }
-  setActive(active) {
-    setClass(this.img, "running", active);
+    this.statustext = document.getElementById("snowflake-statustext");
   }
   setStatusText(txt) {
     this.statustext.innerText = txt;
-  }
-  setStatusDesc(desc, error) {
-    this.statusdesc.innerText = desc;
-    setClass(this.statusdesc, "error", error);
-  }
-  setButton(hide) {
-    this.button.style.display = hide ? "none" : "block";
   }
   setRetry(display) {
     this.retry.style.display = display ? "inline-block" : "none";
@@ -112,52 +94,17 @@ class Popup {
       this.setStatusText(this.getMsgFunc("popupStatusReady"));
       this.active = false;
     }
-    this.setStatusDesc(
-      total > 0 ? this.getMsgFunc("popupDescOn", String(total)) : ""
-    );
-    this.setEnabled(true);
-    this.setActive(this.active);
-    this.setButton(false);
     this.setRetry(false);
   }
   turnOff(desc, error, retry) {
     this.setChecked(false);
     this.setStatusText(this.getMsgFunc("popupStatusOff"));
-    this.setStatusDesc(desc ? this.getMsgFunc(desc) : "", error);
-    this.setEnabled(false);
-    this.setActive(false);
-    this.setButton(error);
     this.setRetry(retry);
   }
   missingFeature(desc) {
     this.turnOff(desc, true, desc === "popupBridgeUnreachable");
   }
 }
-
-const availableLangs = new Map([
-  ["bn_BD", "à¦¬à¦¾à¦‚à¦²à¦¾"],
-  ["ca", "catalÃ "],
-  ["da", "dansk"],
-  ["de", "Deutsch"],
-  ["en_US", "English"],
-  ["es_AR", "espaÃ±ol"],
-  ["es_ES", "espaÃ±ol"],
-  ["fr", "franÃ§ais"],
-  ["he", "×¢×‘×¨×™×ª"],
-  ["hr", "hrvatski"],
-  ["hu", "magyar"],
-  ["it", "italiano"],
-  ["lt", "lietuviÅ³"],
-  ["mk", "Ð¼Ð°ÐºÐµÐ´Ð¾Ð½ÑÐºÐ¸"],
-  ["my", "á€™á€¼á€”á€ºá€™á€¬"],
-  ["pt_BR", "portuguÃªs"],
-  ["pt_PT", "portuguÃªs"],
-  ["ru", "Ñ€ÑƒÑÑÐºÐ¸Ð¹"],
-  ["sv_SE", "svenska"],
-  ["tr", "TÃ¼rkÃ§e"],
-  ["zh_CN", "ä¸­æ–‡"],
-  ["zh_TW", "ä¸­æ–‡"],
-]);
 
 /* global log, dbg, snowflake */
 
@@ -1534,23 +1481,6 @@ function setSnowflakeCookie(val) {
     var expires = COOKIE_EXPIRE;
   }
   document.cookie = `${COOKIE_NAME}=${a}; path=/; expires=${expires}; secure=true; samesite=none;`;
-}
-
-const defaultLang = "en_US";
-
-// Resolve as in,
-// https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/Internationalization#Localized_string_selection
-function getLang() {
-  let lang = navigator.language || defaultLang;
-  lang = lang.replace(/-/g, "_");
-  if (availableLangs.has(lang)) {
-    return lang;
-  }
-  lang = lang.split("_")[0];
-  if (availableLangs.has(lang)) {
-    return lang;
-  }
-  return defaultLang;
 }
 
 /** @typedef {BadgeUI} UIOfThisContext */
