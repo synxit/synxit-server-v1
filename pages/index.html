@@ -14,19 +14,20 @@
     <div id="synxit-presist-content">
         <div>
             <div id="synxit-header">
-                <div><img draggable="false" src="static/img/banner.svg" id="header-default-icon" height="60px" /><img
-                        src="static/img/icon.svg" id="header-mobile-icon" height="50px" /></div>
+                <div>
+                    <img draggable="false" src="static/img/banner.svg" id="header-default-icon" height="60px" /><img src="static/img/icon.svg" id="header-mobile-icon" height="50px" />
+                </div>
                 <div class="header-center">
-                    <a draggable="false" href="#/dashboard"><img draggable="false" class="header-app-icon"
-                            src="apps/dashboard/icon.svg" />
+                    <a draggable="false" href="#/dashboard">
+                        <img draggable="false" class="header-app-icon" src="apps/dashboard/icon.svg" />
                         <div>{__synxit_translate_app_dashboard}</div>
                     </a>
-                    <a draggable="false" href="#/files"><img draggable="false" class="header-app-icon"
-                            src="apps/files/icon.svg" />
+                    <a draggable="false" href="#/files">
+                        <img draggable="false" class="header-app-icon" src="apps/files/icon.svg" />
                         <div>{__synxit_translate_app_files}</div>
                     </a>
-                    <a draggable="false" href="#/chats"><img draggable="false" class="header-app-icon"
-                            src="apps/chats/icon.svg" />
+                    <a draggable="false" href="#/chats">
+                        <img draggable="false" class="header-app-icon" src="apps/chats/icon.svg" />
                         <div>{__synxit_translate_app_chats}</div>
                     </a>
                     <!--
@@ -38,8 +39,7 @@
                 </div>
                 <div class="header-right">
                     <img src="static/img/notification_0.svg" draggable="false" class="header-icon cursor-pointer" />
-                    <img src="static/img/search_ico.svg" draggable="false" class="header-icon cursor-pointer"
-                        id="header-search" />
+                    <img src="static/img/search_ico.svg" draggable="false" class="header-icon cursor-pointer" id="header-search" />
                     <img src="static/img/icon.svg" draggable="false" class="header-icon" id="header-user-avatar" />
                     <div class="synxit-header-status-icon user-status-data-value-me">🎒</div>
                 </div>
@@ -58,8 +58,7 @@
             <div class="synxit-menu-option">{__synxit_translate_logout}</div>
         </div>
 
-        <div class="synxit-context-menu" id="synxit-search-menu"
-            style="top: 70px; right: 70px; display: none; min-height: 150px; width: 230px;">
+        <div class="synxit-context-menu" id="synxit-search-menu" style="top: 70px; right: 70px; display: none; min-height: 150px; width: 230px;">
             <div class="synxit-input-box-container">
                 <input class="synxit-input-box-input" autocomplete="off" />
                 <div class="synxit-input-box-label secondary-background">Suche</div>
@@ -95,33 +94,26 @@
 
         <div class="synxit-template" id="synxit-set-status-template">
             <div class="overflow-auto" style="width: 100%">
-                <div
-                    style="display: flex; font-size: 25px; color: var(--text-color); border-bottom: 1px solid var(--border-color); padding: 15px;">
+                <div style="display: flex; font-size: 25px; color: var(--text-color); border-bottom: 1px solid var(--border-color); padding: 15px;">
                     <div style="padding-right: 10px;">&#x1F7E2;</div>
                     <div>Online</div>
                 </div>
-                <div
-                    style="display: flex; font-size: 25px; color: var(--text-color); border-bottom: 1px solid var(--border-color); padding: 15px;">
+                <div style="display: flex; font-size: 25px; color: var(--text-color); border-bottom: 1px solid var(--border-color); padding: 15px;">
                     <div style="padding-right: 10px;">&#x1F534;</div>
                     <div>Offline</div>
                 </div>
-                <div
-                    style="display: flex; font-size: 25px; color: var(--text-color); border-bottom: 1px solid var(--border-color); padding: 15px;">
+                <div style="display: flex; font-size: 25px; color: var(--text-color); border-bottom: 1px solid var(--border-color); padding: 15px;">
                     <div style="padding-right: 10px;">&#x1F47B;</div>
                     <div>Unsichtbar</div>
                 </div>
-
-                <div
-                    style="display: flex; font-size: 25px; color: var(--text-color); border-bottom: 1px solid var(--border-color); padding: 15px;">
+                <div style="display: flex; font-size: 25px; color: var(--text-color); border-bottom: 1px solid var(--border-color); padding: 15px;">
                     <div style="padding-right: 10px;">&#x26D4;</div>
                     <div>Nicht stören</div>
                 </div>
-
                 <div style="display: flex; font-size: 25px; color: var(--text-color); padding: 15px;">
                     <div style="padding-right: 10px;">&#x1F334;</div>
                     <div>Urlaub</div>
                 </div>
-
             </div>
         </div>
     </div>
