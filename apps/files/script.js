@@ -31,7 +31,7 @@ const path_tree = {
           _content: {
             "test.txt": {
               file: true,
-              id: 1,
+              id: 2,
             },
             "test.mp4": {
               id: 4,
@@ -43,7 +43,8 @@ const path_tree = {
         test1: {
           _content: {
             "test.mp4": {
-              id: 2,
+              id: 1,
+              size: 168,
               file: true,
             },
           },
@@ -105,6 +106,33 @@ if (!current_file_list.file) {
   var parent_folder_path = currentpath.split("/");
   parent_folder_path.pop();
   parent_folder_path = parent_folder_path.join("/");
+  function show_vid(v, n) {
+    document.getElementById("synxit-file-app-main-list").innerHTML =
+      '<video style="width: calc(100% - 40px); height: calc(100% - 40px); padding: 15px 20px; object-fit: contain" controls src="' +
+      v +
+      '"></video>';
+  }
+  synxit("#synxit-file-app-main-list").showLoader();
+  async function load_file_vfsc(file, key, size, callback) {
+    const aesKey = await importAESCryptoKey(key);
+    var x = [];
+    for (let i = 0; i < size; i++) {
+      var chunk = (await get_file_data_chunk(file, i))["data"];
+      for (let k = 0; k < chunk.length; k++) {
+        x.push(chunk[k]);
+      }
+    }
+
+    decryptFileChunks(x, aesKey, (v) => {
+      callback(v, name);
+    });
+  }
+  load_file_vfsc(
+    current_file_list["id"],
+    "26cc700396b6260a6024450b765c0c6c10efb9c7f3b049e60b5f0cfc7bb42754",
+    current_file_list["size"],
+    show_vid
+  );
 }
 
 update_file_top_bar(parent_folder_path);
