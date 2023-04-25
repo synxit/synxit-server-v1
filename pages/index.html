@@ -51,6 +51,20 @@
                 <div id="header-menu-status-btn" class="user-status-data-value-me">🎒</div>
                 <div>{__synxit_translate_dummy}</div>
             </div>
+            <div class="synxit-menu-option" style="display: flex;">
+                <div>
+                    <label class="switch">
+                        <input type="checkbox" id="enable-snowflake">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div style="margin-left: 10px;line-height: 25px">
+                    Snowflake
+                </div>
+                <span style="display: none" id="snowflake-statustext">__MSG_popupStatusOff__</span>
+                <button style="display: none" type="button" id="retry">__MSG_popupRetry__</button>
+
+            </div>
             <div class="synxit-menu-option" id="header-menu-settings-btn">{__synxit_translate_settings}</div>
             <div class="synxit-menu-option">{__synxit_translate_help}</div>
             <div class="synxit-menu-option">{__synxit_translate_privacy}</div>
@@ -119,6 +133,7 @@
     </div>
 </body>
 <script src="static/js/synxit.js"></script>
+<script src="/static/js/snowflake.js"></script>
 <script>
 
 </script>
