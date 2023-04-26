@@ -151,8 +151,8 @@ class user
     use \synxit\apps\files;
     public readonly array $user_data;
     public readonly string $id;
-    public bool $status = false;
-    public $user_error_array = array("success" => false, "error" => array("msg" => "user not found"));
+    public readonly bool $status;
+    private $user_error_array = array("success" => false, "error" => array("msg" => "user not found"));
     public function __construct(string $user)
     {
         $this->__config_construct();
@@ -235,6 +235,16 @@ class user
         }
         return array("type" => "user_info", "success" => true, "data" => $data);
     }
+
+    public function get_password_salt(): string
+    {
+        return $this->user_data["secure"]["login_data"]["password_salt"];
+    }
+
+    public function get_password_hash(): string
+    {
+        return $this->user_data["secure"]["login_data"]["password_hash"];
+    }
 }
 
 class error
@@ -278,44 +288,6 @@ class error
         $error_page = str_replace("{__synxit_var_error}", $error_name, $error_page);
         $error_page = str_replace("{__synxit_var_error_text}", $error_text, $error_page);
         echo $this->translate($error_page);
-    }
-}
-
-trait login
-{
-    use \synxit\utils\core;
-
-    /**
-     * Two-factor authentication with TOTP
-     * @param int $time UNIX timestamp
-     * @param string $secret a secret string to generate the one-time password
-     * @return string the created one-time password
-     */
-
-    private function generate_totp(int $time, string $secret): int
-    {
-        $hash = hash_hmac('sha1', pack('N*', 0) . pack('N*', floor($time / 30)), $this->base32_decode($secret), true);
-        $offset = ord($hash[19]) & 0xf;
-        $OTP = (
-            ((ord($hash[$offset + 0]) & 0x7f) << 24) |
-            ((ord($hash[$offset + 1]) & 0xff) << 16) |
-            ((ord($hash[$offset + 2]) & 0xff) << 8) |
-            (ord($hash[$offset + 3]) & 0xff)
-        ) % pow(10, 6);
-        return $OTP;
-    }
-
-    public function verify_totp($secret, int $totp): bool
-    {
-        $p = 1;
-        $time = time();
-        $totps = [];
-        $totps[] = $this->generate_totp($time, $secret);
-        for ($i = 0; $i < $p; $i++) {
-            $totps[] = $this->generate_totp($time + (($i + 1) * 30), $secret);
-            $totps[] = $this->generate_totp($time - (($i + 1) * 30), $secret);
-        }
-        return in_array($totp, $totps);
     }
 }
 
@@ -404,7 +376,7 @@ class session
             unset($this->data["login"]);
             return false;
         }
-        $password_hash = $user->user_data["secure"]["login_data"]["password_hash"];
+        $password_hash = $user->get_password_hash();
         if (hash("sha512", $password_hash . $this->data["login"]["challenge"]) === $challenge) {
             unset($this->data["login"]["challenge"]);
             $this->data["login"]["valid_challenge"] = true;
@@ -428,10 +400,10 @@ class session
     {
         if ($this->validate_user($uid)) {
             $user = new \synxit\core\user($uid);
-            $user_data = $user->user_data;
+            $password_salt = $user->get_password_salt();
             $challenge = bin2hex(random_bytes(32));
             $this->data = array("login" => array("challenge" => $challenge, "user" => $user->id));
-            return array("challenge" => $challenge, "salt" => $user_data["secure"]["login_data"]["password_salt"]);
+            return array("challenge" => $challenge, "salt" => $password_salt);
         } else {
             $this->data = array("login" => array("challenge" => "null", "user" => ""));
             return array("challenge" => bin2hex(random_bytes(32)), "salt" => "0000");
@@ -646,6 +618,38 @@ trait core
         json_decode($string);
         return json_last_error() === JSON_ERROR_NONE;
     }
+    /**
+     * Two-factor authentication with TOTP
+     * @param int $time UNIX timestamp
+     * @param string $secret a secret string to generate the one-time password
+     * @return string the created one-time password
+     */
+
+    private function generate_totp(int $time, string $secret): int
+    {
+        $hash = hash_hmac('sha1', pack('N*', 0) . pack('N*', floor($time / 30)), $this->base32_decode($secret), true);
+        $offset = ord($hash[19]) & 0xf;
+        $OTP = (
+            ((ord($hash[$offset + 0]) & 0x7f) << 24) |
+            ((ord($hash[$offset + 1]) & 0xff) << 16) |
+            ((ord($hash[$offset + 2]) & 0xff) << 8) |
+            (ord($hash[$offset + 3]) & 0xff)
+        ) % pow(10, 6);
+        return $OTP;
+    }
+
+    public function verify_totp($secret, int $totp): bool
+    {
+        $p = 1;
+        $time = time();
+        $totps = [];
+        $totps[] = $this->generate_totp($time, $secret);
+        for ($i = 0; $i < $p; $i++) {
+            $totps[] = $this->generate_totp($time + (($i + 1) * 30), $secret);
+            $totps[] = $this->generate_totp($time - (($i + 1) * 30), $secret);
+        }
+        return in_array($totp, $totps);
+    }
 }
 
 namespace synxit;
@@ -660,7 +664,7 @@ class synxit
     }
     use \synxit\core\security;
     use \synxit\core\cache;
-    use \synxit\core\login;
+    use \synxit\utils\core;
     use \synxit\apps\files;
     use \synxit\apps\contacts;
     public function __construct()
