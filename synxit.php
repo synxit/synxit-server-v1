@@ -170,7 +170,7 @@ class user
     public function __destruct()
     {
         //saves the user data
-        file_put_contents($this->config["paths"]["data"] . "/users/" . $this->id . "/data.json", json_encode($this->user_data));
+        //file_put_contents($this->config["paths"]["data"] . "/users/" . $this->id . "/data.json", json_encode($this->user_data));
     }
 
     public function require_2fa(): bool
