@@ -148,6 +148,7 @@ class user
     }
     use \synxit\utils\core;
     use \synxit\core\cache;
+    use \synxit\apps\files;
     public readonly array $user_data;
     public readonly string $id;
     public bool $status = false;
@@ -233,34 +234,6 @@ class user
         } else {
         }
         return array("type" => "user_info", "success" => true, "data" => $data);
-    }
-    public function update_vfsc(array $vfsc)
-    {
-        file_put_contents($this->config["paths"]["data"] . "/users/" . $this->id . "/files/vfsc.json", json_encode($vfsc));
-    }
-
-    public function get_vfsc(): array
-    {
-        return json_decode(file_get_contents($this->config["paths"]["data"] . "/users/" . $this->id . "/files/vfsc.json"), true);
-    }
-
-    public function upload_file_data_chunk(int $file_id, int $chunk_id, array $content): bool
-    {
-        if (!is_dir($this->config["paths"]["data"] . "/users/" . $this->id . "/files/" . $file_id)) {
-            mkdir($this->config["paths"]["data"] . "/users/" . $this->id . "/files/" . $file_id);
-        }
-        file_put_contents($this->config["paths"]["data"] . "/users/" . $this->id . "/files/" . $file_id . "/" . dechex($chunk_id) . ".json", $content);
-        return true;
-    }
-    public function delete_file(int $file_id): void
-    {
-        if (is_dir($this->config["paths"]["data"] . "/users/" . $this->id . "/files/" . $file_id)) {
-            $this->rmdir($this->config["paths"]["data"] . "/users/" . $this->id . "/files/" . $file_id);
-        }
-    }
-    public function get_file_data_chunk(int $file_id, int $chunk_id): array|false
-    {
-        return json_decode(file_get_contents($this->config["paths"]["data"] . "/users/" . $this->id . "/files/" . $file_id . "/" . dechex($chunk_id) . ".json"));
     }
 }
 
@@ -518,6 +491,34 @@ namespace synxit\apps;
 
 trait files
 {
+    public function update_vfsc(array $vfsc)
+    {
+        file_put_contents($this->config["paths"]["data"] . "/users/" . $this->id . "/files/vfsc.json", json_encode($vfsc));
+    }
+
+    public function get_vfsc(): array
+    {
+        return json_decode(file_get_contents($this->config["paths"]["data"] . "/users/" . $this->id . "/files/vfsc.json"), true);
+    }
+
+    public function upload_file_data_chunk(int $file_id, int $chunk_id, array $content): bool
+    {
+        if (!is_dir($this->config["paths"]["data"] . "/users/" . $this->id . "/files/" . $file_id)) {
+            mkdir($this->config["paths"]["data"] . "/users/" . $this->id . "/files/" . $file_id);
+        }
+        file_put_contents($this->config["paths"]["data"] . "/users/" . $this->id . "/files/" . $file_id . "/" . dechex($chunk_id) . ".json", $content);
+        return true;
+    }
+    public function delete_file(int $file_id): void
+    {
+        if (is_dir($this->config["paths"]["data"] . "/users/" . $this->id . "/files/" . $file_id)) {
+            $this->rmdir($this->config["paths"]["data"] . "/users/" . $this->id . "/files/" . $file_id);
+        }
+    }
+    public function get_file_data_chunk(int $file_id, int $chunk_id): array|false
+    {
+        return json_decode(file_get_contents($this->config["paths"]["data"] . "/users/" . $this->id . "/files/" . $file_id . "/" . dechex($chunk_id) . ".json"));
+    }
 }
 
 
