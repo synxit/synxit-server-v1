@@ -4,9 +4,9 @@
 
 Currently all versions are supported
 
-| Version | Supported          |
-| ------- | ------------------ |
-| < 0.0.0 | :white_check_mark: |
+| Version     | Supported          |
+| ----------- | ------------------ |
+| 0.0.0-alpha | :white_check_mark: |
 
 ## Reporting a Vulnerability
 
