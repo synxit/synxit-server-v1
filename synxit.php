@@ -148,10 +148,11 @@ class user
     }
     use \synxit\utils\core;
     use \synxit\core\cache;
+    use \synxit\apps\files;
     public readonly array $user_data;
     public readonly string $id;
-    public bool $status = false;
-    public $user_error_array = array("success" => false, "error" => array("msg" => "user not found"));
+    public readonly bool $status;
+    private $user_error_array = array("success" => false, "error" => array("msg" => "user not found"));
     public function __construct(string $user)
     {
         $this->__config_construct();
@@ -169,7 +170,7 @@ class user
     public function __destruct()
     {
         //saves the user data
-        file_put_contents($this->config["paths"]["data"] . "/users/" . $this->id . "/data.json", json_encode($this->user_data));
+        //file_put_contents($this->config["paths"]["data"] . "/users/" . $this->id . "/data.json", json_encode($this->user_data));
     }
 
     public function require_2fa(): bool
@@ -234,33 +235,15 @@ class user
         }
         return array("type" => "user_info", "success" => true, "data" => $data);
     }
-    public function update_vfsc(array $vfsc)
+
+    public function get_password_salt(): string
     {
-        file_put_contents($this->config["paths"]["data"] . "/users/" . $this->id . "/files/vfsc.json", json_encode($vfsc));
+        return $this->user_data["secure"]["login_data"]["password_salt"];
     }
 
-    public function get_vfsc(): array
+    public function get_password_hash(): string
     {
-        return json_decode(file_get_contents($this->config["paths"]["data"] . "/users/" . $this->id . "/files/vfsc.json"), true);
-    }
-
-    public function upload_file_data_chunk(int $file_id, int $chunk_id, array $content): bool
-    {
-        if (!is_dir($this->config["paths"]["data"] . "/users/" . $this->id . "/files/" . $file_id)) {
-            mkdir($this->config["paths"]["data"] . "/users/" . $this->id . "/files/" . $file_id);
-        }
-        file_put_contents($this->config["paths"]["data"] . "/users/" . $this->id . "/files/" . $file_id . "/" . dechex($chunk_id) . ".json", $content);
-        return true;
-    }
-    public function delete_file(int $file_id): void
-    {
-        if (is_dir($this->config["paths"]["data"] . "/users/" . $this->id . "/files/" . $file_id)) {
-            $this->rmdir($this->config["paths"]["data"] . "/users/" . $this->id . "/files/" . $file_id);
-        }
-    }
-    public function get_file_data_chunk(int $file_id, int $chunk_id): array|false
-    {
-        return json_decode(file_get_contents($this->config["paths"]["data"] . "/users/" . $this->id . "/files/" . $file_id . "/" . dechex($chunk_id) . ".json"));
+        return $this->user_data["secure"]["login_data"]["password_hash"];
     }
 }
 
@@ -305,44 +288,6 @@ class error
         $error_page = str_replace("{__synxit_var_error}", $error_name, $error_page);
         $error_page = str_replace("{__synxit_var_error_text}", $error_text, $error_page);
         echo $this->translate($error_page);
-    }
-}
-
-trait login
-{
-    use \synxit\utils\core;
-
-    /**
-     * Two-factor authentication with TOTP
-     * @param int $time UNIX timestamp
-     * @param string $secret a secret string to generate the one-time password
-     * @return string the created one-time password
-     */
-
-    private function generate_totp(int $time, string $secret): int
-    {
-        $hash = hash_hmac('sha1', pack('N*', 0) . pack('N*', floor($time / 30)), $this->base32_decode($secret), true);
-        $offset = ord($hash[19]) & 0xf;
-        $OTP = (
-            ((ord($hash[$offset + 0]) & 0x7f) << 24) |
-            ((ord($hash[$offset + 1]) & 0xff) << 16) |
-            ((ord($hash[$offset + 2]) & 0xff) << 8) |
-            (ord($hash[$offset + 3]) & 0xff)
-        ) % pow(10, 6);
-        return $OTP;
-    }
-
-    public function verify_totp($secret, int $totp): bool
-    {
-        $p = 1;
-        $time = time();
-        $totps = [];
-        $totps[] = $this->generate_totp($time, $secret);
-        for ($i = 0; $i < $p; $i++) {
-            $totps[] = $this->generate_totp($time + (($i + 1) * 30), $secret);
-            $totps[] = $this->generate_totp($time - (($i + 1) * 30), $secret);
-        }
-        return in_array($totp, $totps);
     }
 }
 
@@ -431,7 +376,7 @@ class session
             unset($this->data["login"]);
             return false;
         }
-        $password_hash = $user->user_data["secure"]["login_data"]["password_hash"];
+        $password_hash = $user->get_password_hash();
         if (hash("sha512", $password_hash . $this->data["login"]["challenge"]) === $challenge) {
             unset($this->data["login"]["challenge"]);
             $this->data["login"]["valid_challenge"] = true;
@@ -455,10 +400,10 @@ class session
     {
         if ($this->validate_user($uid)) {
             $user = new \synxit\core\user($uid);
-            $user_data = $user->user_data;
+            $password_salt = $user->get_password_salt();
             $challenge = bin2hex(random_bytes(32));
             $this->data = array("login" => array("challenge" => $challenge, "user" => $user->id));
-            return array("challenge" => $challenge, "salt" => $user_data["secure"]["login_data"]["password_salt"]);
+            return array("challenge" => $challenge, "salt" => $password_salt);
         } else {
             $this->data = array("login" => array("challenge" => "null", "user" => ""));
             return array("challenge" => bin2hex(random_bytes(32)), "salt" => "0000");
@@ -518,6 +463,34 @@ namespace synxit\apps;
 
 trait files
 {
+    public function update_vfsc(array $vfsc)
+    {
+        file_put_contents($this->config["paths"]["data"] . "/users/" . $this->id . "/files/vfsc.json", json_encode($vfsc));
+    }
+
+    public function get_vfsc(): array
+    {
+        return json_decode(file_get_contents($this->config["paths"]["data"] . "/users/" . $this->id . "/files/vfsc.json"), true);
+    }
+
+    public function upload_file_data_chunk(int $file_id, int $chunk_id, array $content): bool
+    {
+        if (!is_dir($this->config["paths"]["data"] . "/users/" . $this->id . "/files/" . $file_id)) {
+            mkdir($this->config["paths"]["data"] . "/users/" . $this->id . "/files/" . $file_id);
+        }
+        file_put_contents($this->config["paths"]["data"] . "/users/" . $this->id . "/files/" . $file_id . "/" . dechex($chunk_id) . ".json", $content);
+        return true;
+    }
+    public function delete_file(int $file_id): void
+    {
+        if (is_dir($this->config["paths"]["data"] . "/users/" . $this->id . "/files/" . $file_id)) {
+            $this->rmdir($this->config["paths"]["data"] . "/users/" . $this->id . "/files/" . $file_id);
+        }
+    }
+    public function get_file_data_chunk(int $file_id, int $chunk_id): array|false
+    {
+        return json_decode(file_get_contents($this->config["paths"]["data"] . "/users/" . $this->id . "/files/" . $file_id . "/" . dechex($chunk_id) . ".json"));
+    }
 }
 
 
@@ -645,6 +618,38 @@ trait core
         json_decode($string);
         return json_last_error() === JSON_ERROR_NONE;
     }
+    /**
+     * Two-factor authentication with TOTP
+     * @param int $time UNIX timestamp
+     * @param string $secret a secret string to generate the one-time password
+     * @return string the created one-time password
+     */
+
+    private function generate_totp(int $time, string $secret): int
+    {
+        $hash = hash_hmac('sha1', pack('N*', 0) . pack('N*', floor($time / 30)), $this->base32_decode($secret), true);
+        $offset = ord($hash[19]) & 0xf;
+        $OTP = (
+            ((ord($hash[$offset + 0]) & 0x7f) << 24) |
+            ((ord($hash[$offset + 1]) & 0xff) << 16) |
+            ((ord($hash[$offset + 2]) & 0xff) << 8) |
+            (ord($hash[$offset + 3]) & 0xff)
+        ) % pow(10, 6);
+        return $OTP;
+    }
+
+    public function verify_totp($secret, int $totp): bool
+    {
+        $p = 1;
+        $time = time();
+        $totps = [];
+        $totps[] = $this->generate_totp($time, $secret);
+        for ($i = 0; $i < $p; $i++) {
+            $totps[] = $this->generate_totp($time + (($i + 1) * 30), $secret);
+            $totps[] = $this->generate_totp($time - (($i + 1) * 30), $secret);
+        }
+        return in_array($totp, $totps);
+    }
 }
 
 namespace synxit;
@@ -659,7 +664,7 @@ class synxit
     }
     use \synxit\core\security;
     use \synxit\core\cache;
-    use \synxit\core\login;
+    use \synxit\utils\core;
     use \synxit\apps\files;
     use \synxit\apps\contacts;
     public function __construct()
