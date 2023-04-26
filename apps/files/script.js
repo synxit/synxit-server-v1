@@ -31,11 +31,12 @@ const path_tree = {
           _content: {
             "test.txt": {
               file: true,
-              id: 2,
+              id: 4,
             },
             "test.mp4": {
-              id: 4,
+              id: 1,
               file: true,
+              size: 168,
             },
           },
           file: false,
