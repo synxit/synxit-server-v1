@@ -44,7 +44,8 @@ $allowed_files = array(
         "url" => [
             "/"
         ],
-        "file" => "pages/index.html"
+        "file" => "pages/index.html",
+        "require_auth" => true,
     ),
     array(
         "url" => [
@@ -84,6 +85,10 @@ function load_file(string $f, string $mime = null): void
 
 foreach ($allowed_files as $af) {
     if (in_array($url, $af["url"])) {
+        if ($af["require_auth"] && !$session->access) {
+            header("Location: /auth/");
+            exit;
+        }
         load_file($af["file"]);
         exit();
     }

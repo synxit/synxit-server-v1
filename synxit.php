@@ -335,25 +335,34 @@ class session
     use \synxit\utils\core;
 
     public array $data;
-    public string $id;
+    private string $id;
     public readonly bool $access;
 
     public \synxit\core\user $user;
 
-    function __construct(string $session_id = "", bool $new = false)
+    function __construct(string $session_id = "")
     {
         $this->__config_construct();
         if (preg_match('/^[a-zA-Z0-9.]+$/', $session_id)) {
+            $this->id = $session_id;
+            if (!file_exists($this->config["paths"]["data"] . "/sessions/" . $session_id . ".json")) {
+                $this->access = false;
+                return;
+            }
             if ($session_id === "") {
                 $session_id = $_COOKIE["synxit_session"];
-            }
-            if ($new) {
-                $this->id = $session_id;
             }
             $this->id = $session_id;
             $this->reload();
             if (isset($this->data["user"])) {
                 $this->user = new \synxit\core\user($this->data["user"]);
+                if ($this->user->status) {
+                    $this->access = true;
+                } else {
+                    $this->access = false;
+                }
+            } else {
+                $this->access = false;
             }
         } else {
             new \synxit\core\error(5);
@@ -388,6 +397,12 @@ class session
             unset($this->data["login"]["challenge"]);
             return false;
         }
+    }
+    public function generate_session()
+    {
+        $this->data = array();
+        $this->data["last_access"] = time();
+        $this->write();
     }
 
     /**
@@ -649,6 +664,15 @@ trait core
             $totps[] = $this->generate_totp($time - (($i + 1) * 30), $secret);
         }
         return in_array($totp, $totps);
+    }
+    public function clean_sessions()
+    {
+        foreach (glob($this->config["paths"]["data"] . "/sessions/*") as $file) {
+            $age = (int) (time() - json_decode(file_get_contents($file), true)["last_access"]);
+            if ($age >= 60 * 60 * 24) {
+                unlink($file);
+            }
+        }
     }
 }
 

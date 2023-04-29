@@ -6,6 +6,7 @@ header("Content-Type: application/json");
 $data = json_decode(file_get_contents("php://input"), true);
 
 if ($data["function"] == "get_challenge") {
+    $session->generate_session();
     $challenge_data = $session->generate_challenge($data["data"]["user"]);
     echo json_encode(array("success" => true, "data" => $challenge_data));
 } else if ($data["function"] == "validate_challenge") {
