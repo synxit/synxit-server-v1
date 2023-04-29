@@ -62,7 +62,7 @@ class Popup {
     this.statustext = document.getElementById("snowflake-statustext");
   }
   setStatusText(txt) {
-    this.statustext.innerText = txt;
+    this.statustext.title = txt;
   }
   setRetry(display) {
     this.retry.style.display = display ? "inline-block" : "none";
