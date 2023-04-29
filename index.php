@@ -111,10 +111,6 @@ if ($url === "/status") {
     if (in_array($matches[1], $synxit->config["apps"])) {
         load_file("apps/" . $matches[1] . "/script.js", "text/javascript");
     }
-} else if (preg_match("/\/apps\/([a-z]\w+)\/icon.svg/", $url, $matches)) {
-    if (in_array($matches[1], $synxit->config["apps"])) {
-        load_file("apps/" . $matches[1] . "/icon.svg", "image/svg+xml");
-    }
 } else if (preg_match("/\/avatar\/([a-zA-Z0-9.]+$)/", $url, $matches)) {
     include $synxit->config["paths"]["main"] . "/core/avatar.php";
 } else {
