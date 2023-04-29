@@ -245,6 +245,16 @@ class user
     {
         return $this->user_data["secure"]["login_data"]["password_hash"];
     }
+
+    public function get_display_name(): string
+    {
+        return $this->user_data["info"]["display_name"];
+    }
+
+    public function get_status_icon(): string
+    {
+        return $this->user_data["info"]["status_icon"];
+    }
 }
 
 class error

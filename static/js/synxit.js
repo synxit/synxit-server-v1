@@ -499,11 +499,6 @@ synxit.prototype.clear = function () {
   this.element.innerText = "";
   return this;
 };
-function setOwnStatus(s) {
-  document.querySelectorAll(".user-status-data-value-me").forEach((e) => {
-    e.innerText = s;
-  });
-}
 
 synxit.prototype.classAdd = function (c) {
   this.element.classList.add(c);
@@ -526,6 +521,8 @@ _BackgroundServices = {
   currentApp: [],
   global: [],
 };
+
+_SessionData = {};
 
 synxit.prototype.showLoader = function () {
   const outer = document.createElement("div");
@@ -589,6 +586,7 @@ synxit.prototype.init = function () {
     xhr.onload = function () {
       document.querySelector("#synxit-page-content").innerHTML = xhr.response;
       include("/apps/chats/script.js");
+      render_function_classes();
     };
   } else if (hash.startsWith("#/files")) {
     let resURL = "/apps/files/index.html";
@@ -598,6 +596,7 @@ synxit.prototype.init = function () {
     xhr.onload = function () {
       document.querySelector("#synxit-page-content").innerHTML = xhr.response;
       include("/apps/files/script.js");
+      render_function_classes();
     };
   } else if (hash.startsWith("#/@")) {
     let resURL = "apps/profile/index.html";
@@ -607,6 +606,7 @@ synxit.prototype.init = function () {
     xhr.onload = function () {
       document.querySelector("#synxit-page-content").innerHTML = xhr.response;
       include("apps/profile/script.js");
+      render_function_classes();
     };
   } else if (hash == "#/passwords") {
     let resURL = "/apps/passwords/index.html";
@@ -616,6 +616,7 @@ synxit.prototype.init = function () {
     xhr.onload = function () {
       document.querySelector("#synxit-page-content").innerHTML = xhr.response;
       include("/apps/passwords/script.js");
+      render_function_classes();
     };
   } else {
     let resURL = "apps/dashboard/index.html";
@@ -625,10 +626,24 @@ synxit.prototype.init = function () {
     xhr.onload = function () {
       document.querySelector("#synxit-page-content").innerHTML = xhr.response;
       include("apps/dashboard/script.js");
+      render_function_classes();
     };
   }
   console.debug("[synxit]: init finish");
 };
+
+function render_function_classes() {
+  document.querySelectorAll(".user-display-name-data-value-me").forEach((e) => {
+    e.innerText = _SessionData["user"]["displayName"];
+  });
+
+  document.querySelectorAll(".user-status-data-value-me").forEach((e) => {
+    e.innerText = _SessionData["user"]["statusIcon"];
+  });
+  document.querySelectorAll(".user-avatar-data-value-me").forEach((e) => {
+    e.src = "/avatar/" + _SessionData["user"]["id"];
+  });
+}
 
 function include(scriptUrl) {
   var xhr = new XMLHttpRequest();
@@ -644,9 +659,12 @@ if (window.location.pathname === "/") {
   window.addEventListener("hashchange", () => {
     synxit(true).init();
   });
-  synxit(true).init();
 
-  window.addEventListener("load", () => {
+  window.addEventListener("load", async () => {
+    const session_data = await makeRequest("/api/session");
+    if (session_data["success"]) {
+      _SessionData = session_data["data"];
+    }
     window.addEventListener("click", (e) => {
       if (
         !e.target.matches("#header-user-avatar") &&
@@ -686,6 +704,8 @@ if (window.location.pathname === "/") {
         synxit("#synxit-search-menu").setStyle("display", "none");
       }
     });
+    render_function_classes();
+    synxit(true).init();
   });
 }
 
