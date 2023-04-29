@@ -1,6 +1,10 @@
 <?php
+
+header("Content-Type: application/json");
+
 //read the json input into $data
 $data = json_decode(file_get_contents("php://input"), true);
+
 if ($session->user->status) {
     if ($data["function"] == "upload_file_chunk") {
         $session->user->upload_file_data_chunk($data["data"]["file"], $data["data"]["chunk"], json_encode($data["data"]["content"]));
