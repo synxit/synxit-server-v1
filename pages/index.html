@@ -19,15 +19,15 @@
                 </div>
                 <div class="header-center">
                     <a draggable="false" href="#/dashboard">
-                        <img draggable="false" class="header-app-icon" src="apps/dashboard/icon.svg" />
+                        <img draggable="false" class="header-app-icon" src="/static/img/dashboard-icon.svg" />
                         <div>{__synxit_translate_app_dashboard}</div>
                     </a>
                     <a draggable="false" href="#/files">
-                        <img draggable="false" class="header-app-icon" src="apps/files/icon.svg" />
+                        <img draggable="false" class="header-app-icon" src="/static/img/files-icon.svg" />
                         <div>{__synxit_translate_app_files}</div>
                     </a>
                     <a draggable="false" href="#/chats">
-                        <img draggable="false" class="header-app-icon" src="apps/chats/icon.svg" />
+                        <img draggable="false" class="header-app-icon" src="/static/img/chats-icon.svg" />
                         <div>{__synxit_translate_app_chats}</div>
                     </a>
                     <!--
@@ -40,18 +40,18 @@
                 <div class="header-right">
                     <img src="static/img/notification_0.svg" draggable="false" class="header-icon cursor-pointer" />
                     <img src="static/img/search_ico.svg" draggable="false" class="header-icon cursor-pointer" id="header-search" />
-                    <img src="static/img/icon.svg" draggable="false" class="header-icon" id="header-user-avatar" />
-                    <div class="synxit-header-status-icon user-status-data-value-me">🎒</div>
+                    <img draggable="false" class="header-icon user-avatar-data-value-me" id="header-user-avatar" />
+                    <div class="synxit-header-status-icon user-status-data-value-me"></div>
                 </div>
             </div>
         </div>
 
         <div class="synxit-context-menu" id="synxit-header-menu" style="top: 70px; right: 10px;">
             <div id="synxit-header-menu-user-row">
-                <div id="header-menu-status-btn" class="user-status-data-value-me">🎒</div>
-                <div>{__synxit_translate_dummy}</div>
+                <div id="header-menu-status-btn" class="user-status-data-value-me"></div>
+                <div class="user-display-name-data-value-me"></div>
             </div>
-            <div class="synxit-menu-option" style="display: flex;">
+            <div class="synxit-menu-option" id="snowflake-statustext" style="display: flex;">
                 <div>
                     <label class="switch">
                         <input type="checkbox" id="enable-snowflake">
@@ -61,7 +61,6 @@
                 <div style="margin-left: 10px;line-height: 25px">
                     Snowflake
                 </div>
-                <span style="display: none" id="snowflake-statustext">__MSG_popupStatusOff__</span>
                 <button style="display: none" type="button" id="retry">__MSG_popupRetry__</button>
 
             </div>

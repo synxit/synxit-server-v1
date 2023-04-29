@@ -44,7 +44,8 @@ $allowed_files = array(
         "url" => [
             "/"
         ],
-        "file" => "pages/index.html"
+        "file" => "pages/index.html",
+        "require_auth" => true,
     ),
     array(
         "url" => [
@@ -84,6 +85,10 @@ function load_file(string $f, string $mime = null): void
 
 foreach ($allowed_files as $af) {
     if (in_array($url, $af["url"])) {
+        if ($af["require_auth"] && !$session->access) {
+            header("Location: /auth/");
+            exit;
+        }
         load_file($af["file"]);
         exit();
     }
@@ -105,10 +110,6 @@ if ($url === "/status") {
 } else if (preg_match("/\/apps\/([a-z]\w+)\/script.js/", $url, $matches)) {
     if (in_array($matches[1], $synxit->config["apps"])) {
         load_file("apps/" . $matches[1] . "/script.js", "text/javascript");
-    }
-} else if (preg_match("/\/apps\/([a-z]\w+)\/icon.svg/", $url, $matches)) {
-    if (in_array($matches[1], $synxit->config["apps"])) {
-        load_file("apps/" . $matches[1] . "/icon.svg", "image/svg+xml");
     }
 } else if (preg_match("/\/avatar\/([a-zA-Z0-9.]+$)/", $url, $matches)) {
     include $synxit->config["paths"]["main"] . "/core/avatar.php";

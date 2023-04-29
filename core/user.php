@@ -1,4 +1,7 @@
 <?php
+
+header("Content-Type: application/json");
+
 $user_id = $_GET["user"];
 if ($synxit->validate_user($user_id)) {
     $user = new \synxit\core\user($user_id);
