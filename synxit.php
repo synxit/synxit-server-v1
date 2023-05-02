@@ -396,7 +396,7 @@ class session
             return false;
         }
         $password_hash = $user->get_password_hash();
-        if (hash("sha512", $password_hash . $this->data["login"]["challenge"]) === $challenge) {
+        if (hash("sha512", $password_hash . $this->data["login"]["challenge"]) === $challenge && time() <= $this->data["login"]["challenge_expire"]) {
             unset($this->data["login"]["challenge"]);
             $this->data["login"]["valid_challenge"] = true;
             if ($user->require_2fa()) {
@@ -427,7 +427,7 @@ class session
             $user = new \synxit\core\user($uid);
             $password_salt = $user->get_password_salt();
             $challenge = bin2hex(random_bytes(32));
-            $this->data = array("login" => array("challenge" => $challenge, "user" => $user->id));
+            $this->data = array("login" => array("challenge" => $challenge, "user" => $user->id, "challenge_expire" => time() + 10));
             return array("challenge" => $challenge, "salt" => $password_salt);
         } else {
             $this->data = array("login" => array("challenge" => "null", "user" => ""));
