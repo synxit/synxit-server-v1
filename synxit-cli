@@ -1,0 +1,19 @@
+#!/bin/php
+<?php
+include(__DIR__ . "/synxit.php");
+if (isset($argv[1])) {
+    if ($argv[1] == "cleanup") {
+        echo "Cleaning up the Session files" . PHP_EOL;
+        $synxit->clean_sessions();
+        echo "Cleaning up the Cache files" . PHP_EOL;
+        $synxit->clear_cache();
+    } else if ($argv[1] == "status") {
+        $status = $synxit->get_synxit_status();
+        echo "Version: " . $status["version"] . PHP_EOL;
+        echo "Maintenance: " . ($status["maintenance"] ? "true" : "false") . PHP_EOL;
+        echo "Message: " . $status["message"] . PHP_EOL;
+        echo "CPU usage: " . $synxit->get_cpu_usage() . "%" . PHP_EOL;
+    }
+} else {
+    echo "Welcome to the synxit-cli!" . PHP_EOL;
+}
