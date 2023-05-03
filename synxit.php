@@ -414,8 +414,6 @@ class session
         }
     }
 
-
-
     /**
      * Checks the login challenge
      * @param string $challenge the answered challenge
@@ -491,6 +489,7 @@ class session
     {
         unlink($this->config["paths"]["data"] . "/sessions/" . $this->id . ".json");
         unset($this->data);
+        setcookie("synxit_session", "", time() - 60 * 60 * 24, "/");
     }
     /**
      * Rewrite session data

@@ -13,6 +13,12 @@ if (isset($_COOKIE["synxit_session"])) {
     unset($sess_id);
 }
 
+if (isset($_GET["logout"])) {
+    $session->destroy();
+    header("Location: /auth/");
+    exit;
+}
+
 $allowed_files = array(
     array(
         "url" => [
@@ -52,7 +58,8 @@ $allowed_files = array(
             "/auth/",
             "/auth"
         ],
-        "file" => "pages/login.html"
+        "file" => "pages/login.html",
+        "login" => true
     ),
     array(
         "url" => [
@@ -87,6 +94,9 @@ foreach ($allowed_files as $af) {
     if (in_array($url, $af["url"])) {
         if ($af["require_auth"] && !$session->access) {
             header("Location: /auth/");
+            exit;
+        } else if ($af["login"] && $session->access) {
+            header("Location: /");
             exit;
         }
         load_file($af["file"]);

@@ -676,7 +676,13 @@ if (window.location.pathname === "/") {
     document
       .querySelector("#header-user-avatar")
       .addEventListener("click", (e) => {
-        synxit("#synxit-header-menu").setStyle("display", "block");
+        if (
+          document.querySelector("#synxit-header-menu").style.display == "block"
+        ) {
+          synxit("#synxit-header-menu").setStyle("display", "none");
+        } else {
+          synxit("#synxit-header-menu").setStyle("display", "block");
+        }
       });
     document
       .querySelector("#header-menu-status-btn")
@@ -694,8 +700,19 @@ if (window.location.pathname === "/") {
         synxit("#synxit-header-menu").setStyle("display", "none");
       });
     document.querySelector("#header-search").addEventListener("click", (e) => {
-      synxit("#synxit-search-menu").setStyle("display", "block");
+      if (
+        document.querySelector("#synxit-search-menu").style.display == "block"
+      ) {
+        synxit("#synxit-search-menu").setStyle("display", "none");
+      } else {
+        synxit("#synxit-search-menu").setStyle("display", "block");
+      }
     });
+    document
+      .querySelector("#synxit-menu-logout")
+      .addEventListener("click", (e) => {
+        window.location.href = "/?logout";
+      });
     window.addEventListener("click", (e) => {
       if (
         !e.target.matches("#header-search") &&
@@ -1099,7 +1116,22 @@ function telemetry(from, type, message) {
 window.addEventListener("keydown", function (e) {
   if (e.code === "KeyF" && e.ctrlKey) {
     e.preventDefault();
-    synxit("#synxit-search-menu").setStyle("display", "block");
+    if (
+      document.querySelector("#synxit-search-menu").style.display == "block"
+    ) {
+      synxit("#synxit-search-menu").setStyle("display", "none");
+    } else {
+      synxit("#synxit-search-menu").setStyle("display", "block");
+    }
+  } else if (e.code === "KeyM" && e.ctrlKey) {
+    e.preventDefault();
+    if (
+      document.querySelector("#synxit-header-menu").style.display == "block"
+    ) {
+      synxit("#synxit-header-menu").setStyle("display", "none");
+    } else {
+      synxit("#synxit-header-menu").setStyle("display", "block");
+    }
   }
 });
 
