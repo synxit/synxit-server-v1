@@ -449,6 +449,11 @@ class logger
         $this->cleanup_log_files();
         $this->file_pointer = fopen($this->config["paths"]["data"] . "/logs/synxit-logs-" . date("d-m-Y", time()) . ".log", "a");
     }
+
+    /**
+     * Cleanup Log Files
+     * @return void
+     */
     public function cleanup_log_files()
     {
         $lifetime = (int) $this->config["logging"]["log_lifetime"];
@@ -463,10 +468,16 @@ class logger
             unlink($this->config["paths"]["data"] . "/logs/" . $f);
         }
     }
+
+    /**
+     * Log Access
+     * @return void
+     */
     public function access(): void
     {
         fputs($this->file_pointer, date("d.m.Y, H:i:s", time()) . ", " . $_SERVER['REMOTE_ADDR'] . ", " . $_SERVER['REQUEST_METHOD'] . ", " . $_SERVER['PHP_SELF'] . ", " . $_SERVER['HTTP_USER_AGENT'] . ", " . $_SERVER['HTTP_REFERER'] . "\n");
     }
+
     public function __destruct()
     {
         fclose($this->file_pointer);
