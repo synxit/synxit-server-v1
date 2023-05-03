@@ -50,6 +50,10 @@ trait config
 
 trait status
 {
+    /**
+     * Get the current cpu usage in percent
+     * @return float
+     */
     public function get_cpu_usage(): float
     {
         $ncpu = 1;
@@ -61,6 +65,10 @@ trait status
         return round(sys_getloadavg()[0] / $ncpu * 100, 2);
     }
 
+    /**
+     * Get the current status of the synxit instance
+     * @return array
+     */
     public function get_synxit_status(): array
     {
         $return = array();
@@ -82,6 +90,13 @@ trait status
 
 trait security
 {
+    /**
+     * Log a failed auth attempt
+     * @param string $user the username of the user
+     * @param string $ip the ip of the user
+     * @param string $user_agent the user agent of the user
+     * @return void
+     */
     public function failed_auth(string $user, string $ip, $user_agent = null)
     {
         $blocked_ips = json_decode(file_get_contents($this->config["paths"]["data"] . "/blocked_ips.json"), true);
@@ -92,6 +107,13 @@ trait security
         $blocked_ips["failed_auth"][$ip]["count"] += 1;
         file_put_contents($this->config["paths"]["data"] . "/blocked_ips.json", json_encode($blocked_ips));
     }
+
+    /**
+     * Check if a ip is blocked
+     * @param string $ip the ip to check
+     * @return bool
+     * @todo implement a check for the failed auth count
+     */
     public function check_blacklist(string $ip): bool
     {
         if (in_array($ip, $this->config["security"]["ip"]["blacklist"])) {
@@ -114,6 +136,11 @@ trait translate
         }
     }
 
+    /**
+     * Translate a string
+     * @param string $input the string to translate
+     * @return string
+     */
     function translate(string $input): string
     {
         $c = $input;
@@ -132,6 +159,13 @@ trait translate
 
 trait cache
 {
+    /**
+     * Set a cache value
+     * @param string $type the type of the cache
+     * @param string $value the key of the cache
+     * @param string $data the data to cache
+     * @return void
+     */
     private function set_cache($type, $value, $data): void
     {
         $type_hash = hash($this->config["cache"]["hash_algo"], $type);
@@ -142,21 +176,40 @@ trait cache
         file_put_contents($this->config["paths"]["cache"] . "/" . $type_hash . "/" . $value_hash, $data);
     }
 
+    /**
+     * Get a cache value
+     * @param string $type the type of the cache
+     * @param string $value the key of the cache
+     * @return string
+     */
     private function get_cache($type, $value): string
     {
         $type_hash = hash($this->config["cache"]["hash_algo"], $type);
         $value_hash = hash($this->config["cache"]["hash_algo"], $value);
         return file_get_contents($this->config["paths"]["cache"] . "/" . $type_hash . "/" . $value_hash);
     }
+
+    /**
+     * Get the mime type of a cache value
+     * @param string $type the type of the cache
+     * @param string $value the key of the cache
+     */
     private function get_cache_mime($type, $value): string
     {
         $type_hash = hash($this->config["cache"]["hash_algo"], $type);
         $value_hash = hash($this->config["cache"]["hash_algo"], $value);
         return mime_content_type($this->config["paths"]["cache"] . "/" . $type_hash . "/" . $value_hash);
     }
+
+    /**
+     * Check if a cache value exists
+     * @param string $type the type of the cache
+     * @param string $value the key of the cache
+     * @param int $expire the expire time of the cache
+     * @return bool
+     */
     private function check_cache($type, $value, $expire): bool
     {
-
         $type_hash = hash($this->config["cache"]["hash_algo"], $type);
         $value_hash = hash($this->config["cache"]["hash_algo"], $value);
         if (!file_exists($this->config["paths"]["cache"] . "/" . $type_hash . "/" . $value_hash)) {
@@ -169,7 +222,11 @@ trait cache
         }
     }
 
-    public function clear_cache()
+    /**
+     * Clear a cache directory
+     * @return void
+     */
+    public function clear_cache(): void
     {
         $this->clear_dir($this->config["paths"]["cache"]);
     }
@@ -187,6 +244,10 @@ class user
     public readonly string $id;
     public readonly bool $status;
     private $user_error_array = array("success" => false, "error" => array("msg" => "user not found"));
+
+    /**
+     * @param string $user
+     */
     public function __construct(string $user)
     {
         $this->__config_construct();
@@ -207,6 +268,10 @@ class user
         //file_put_contents($this->config["paths"]["data"] . "/users/" . $this->id . "/data.json", json_encode($this->user_data));
     }
 
+    /**
+     * Checks if the user requires 2FA
+     * @return bool
+     */
     public function require_2fa(): bool
     {
         if ($this->user_data["secure"]["login_data"]["require_2FA"]) {
@@ -216,6 +281,11 @@ class user
         }
     }
 
+    /**
+     * Set user Status
+     * @param array $data
+     * @return bool
+     */
     public function set_status(array $data): bool
     {
         if ($data["encrypted"] === false) {
@@ -225,16 +295,28 @@ class user
         return false;
     }
 
+    /**
+     * Get Private Key Ring
+     * @return array
+     */
     public function get_private_key_ring(): array
     {
         return json_decode(file_get_contents($this->config["paths"]["data"] . "/users/" . $this->id . "/privateKeyRing.json"), true);
     }
 
+    /**
+     * Get Public Key Ring
+     * @return array
+     */
     public function get_public_key_ring(): array
     {
         return json_decode(file_get_contents($this->config["paths"]["data"] . "/users/" . $this->id . "/publicKeyRing.json"), true);
     }
 
+    /**
+     * Get User Info
+     * @return array
+     */
     public function get_user_info(): array
     {
         if ($this->status === false) {
@@ -246,6 +328,10 @@ class user
         return $user_info;
     }
 
+    /**
+     * Get User Avatar
+     * @return array
+     */
     public function get_user_avatar(): array
     {
         if ($this->status === false) {
@@ -270,21 +356,37 @@ class user
         return array("type" => "user_info", "success" => true, "data" => $data);
     }
 
+    /**
+     * Get Password Salt
+     * @return string
+     */
     public function get_password_salt(): string
     {
         return $this->user_data["secure"]["login_data"]["password_salt"];
     }
 
+    /**
+     * Get Password Hash
+     * @return string
+     */
     public function get_password_hash(): string
     {
         return $this->user_data["secure"]["login_data"]["password_hash"];
     }
 
+    /**
+     * Get Display Name
+     * @return string
+     */
     public function get_display_name(): string
     {
         return $this->user_data["info"]["display_name"];
     }
 
+    /**
+     * Get Status Icon
+     * @return string
+     */
     public function get_status_icon(): string
     {
         return $this->user_data["info"]["status_icon"];
@@ -384,6 +486,9 @@ class session
 
     public \synxit\core\user $user;
 
+    /**
+     * @param string $session_id
+     */
     function __construct(string $session_id = "")
     {
         $this->__config_construct();
@@ -419,7 +524,6 @@ class session
      * @param string $challenge the answered challenge
      * @return bool
      */
-
     public function validate_challenge(string $challenge): bool
     {
         $uid = $this->data["login"]["user"];
@@ -442,6 +546,11 @@ class session
             return false;
         }
     }
+
+    /**
+     * Generate a new session
+     * @return void
+     */
     public function generate_session()
     {
         $this->data = array();
@@ -481,6 +590,7 @@ class session
             $this->data = array();
         }
     }
+
     /**
      * Destroy the current session
      * @return void
@@ -491,6 +601,7 @@ class session
         unset($this->data);
         setcookie("synxit_session", "", time() - 60 * 60 * 24, "/");
     }
+
     /**
      * Rewrite session data
      * @return void
@@ -500,6 +611,11 @@ class session
         file_put_contents($this->config["paths"]["data"] . "/sessions/" . $this->id . ".json", json_encode($this->data));
     }
 
+    /**
+     * Login as a user
+     * @param \synxit\core\user $user the user to login
+     * @return void
+     */
     function login(\synxit\core\user $user)
     {
         $this->data["user"] = $user->id;
@@ -526,16 +642,32 @@ namespace synxit\apps;
 
 trait files
 {
+    /**
+     * Update the Virtual File System Constructor
+     * @param array $vfsc the new vfsc
+     * @return array
+     */
     public function update_vfsc(array $vfsc)
     {
         file_put_contents($this->config["paths"]["data"] . "/users/" . $this->id . "/files/vfsc.json", json_encode($vfsc));
     }
 
+    /**
+     * Get the Virtual File System Constructor
+     * @return array
+     */
     public function get_vfsc(): array
     {
         return json_decode(file_get_contents($this->config["paths"]["data"] . "/users/" . $this->id . "/files/vfsc.json"), true);
     }
 
+    /**
+     * Upload a file chunk
+     * @param int $file_id a file id
+     * @param int $chunk_id a chunk id
+     * @param array $content the chunk content
+     * @return bool
+     */
     public function upload_file_data_chunk(int $file_id, int $chunk_id, array $content): bool
     {
         if (!is_dir($this->config["paths"]["data"] . "/users/" . $this->id . "/files/" . $file_id)) {
@@ -544,12 +676,25 @@ trait files
         file_put_contents($this->config["paths"]["data"] . "/users/" . $this->id . "/files/" . $file_id . "/" . dechex($chunk_id) . ".json", $content);
         return true;
     }
+
+    /**
+     * Delete a file
+     * @param int $file_id a file id
+     * @return void
+     */
     public function delete_file(int $file_id): void
     {
         if (is_dir($this->config["paths"]["data"] . "/users/" . $this->id . "/files/" . $file_id)) {
             $this->rmdir($this->config["paths"]["data"] . "/users/" . $this->id . "/files/" . $file_id);
         }
     }
+
+    /**
+     * Get a file data chunk
+     * @param int $file_id a file id
+     * @param int $chunk_id a chunk id
+     * @return array|false
+     */
     public function get_file_data_chunk(int $file_id, int $chunk_id): array|false
     {
         return json_decode(file_get_contents($this->config["paths"]["data"] . "/users/" . $this->id . "/files/" . $file_id . "/" . dechex($chunk_id) . ".json"));
@@ -578,6 +723,11 @@ namespace synxit\utils;
 
 trait core
 {
+    /**
+     * Decode a base32 string
+     * @param string $b32 a base32 string
+     * @return string
+     */
     private function base32_decode(string $b32): string
     {
         $lut = array(
@@ -602,6 +752,12 @@ trait core
         }
         return $binary;
     }
+
+    /**
+     * Validate a user name
+     * @param string $user
+     * @return bool
+     */
     function validate_user(string $user): bool
     {
         $user = trim($user);
@@ -611,11 +767,17 @@ trait core
         return true;
     }
 
+    /**
+     * Generate a unique color based on a input string
+     * @param string $data
+     * @return string A CSS color
+     */
     function unique_color(string $data): string
     {
         $hash = hash("sha512", $data);
         return 'hsl(' . round(hexdec(substr($hash, 0, 2)) * 1.40625) . ', 100%, 50%)';
     }
+
     /**
      * Generate a unique Image based on a input string
      * @param string $data 
@@ -647,6 +809,11 @@ trait core
         return '<?xml version="1.0" encoding="utf-8"?>' . "\n" . '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"  width="128" height="128" fill="' . $svg_color . '">' . $svg_data . '</svg>';
     }
 
+    /**
+     * Locate a IP address
+     * @param string $ip The IP address to locate
+     * @return array An array with the location data
+     */
     public function locate_ip_address($ip): array
     {
         if ($this->check_cache("locate_ip_address", $ip, 5 * 60 * 60)) {
@@ -658,6 +825,12 @@ trait core
         return json_decode($data, true);
     }
 
+
+    /**
+     * Check if a string is a valid JSON
+     * @param string $string The string to check
+     * @return bool
+     */
     public function rmdir($dir): bool
     {
         $files = array_diff(scandir($dir), array('.', '..'));
@@ -667,6 +840,11 @@ trait core
         return rmdir($dir);
     }
 
+    /**
+     * Clear a directory
+     * @param string $dir The directory to clear
+     * @return bool
+     */
     public function clear_dir($dir): bool
     {
         $files = array_diff(scandir($dir), array('.', '..'));
@@ -676,6 +854,12 @@ trait core
         return true;
     }
 
+
+    /**
+     * Check if a string is a valid JSON
+     * @param string $string The string to check
+     * @return bool
+     */
     function isJson($string)
     {
         json_decode($string);
@@ -701,6 +885,12 @@ trait core
         return $OTP;
     }
 
+    /**
+     * Verify a TOTP
+     * @param string $secret a secret string to generate the one-time password
+     * @param int $totp the one-time password to verify
+     * @return bool
+     */
     public function verify_totp($secret, int $totp): bool
     {
         $p = 1;
@@ -713,6 +903,10 @@ trait core
         }
         return in_array($totp, $totps);
     }
+
+    /**
+     * Clean the sessions directory (last access older than 24 hours)
+     */
     public function clean_sessions()
     {
         foreach (glob($this->config["paths"]["data"] . "/sessions/*") as $file) {
@@ -722,6 +916,11 @@ trait core
             }
         }
     }
+
+    /**
+     * Check if synxit accessed via webserver
+     * @return bool
+     */
     public function is_web(): bool
     {
         return isset($_SERVER["HTTP_HOST"]);
