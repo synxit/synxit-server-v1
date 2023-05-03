@@ -43,8 +43,40 @@ trait config
     function __construct()
     {
         //load config
-        include "config.php";
+        include __DIR__ . "/config.php";
         $this->config = $config;
+    }
+}
+
+trait status
+{
+    public function get_cpu_usage(): float
+    {
+        $ncpu = 1;
+        if (is_file('/proc/cpuinfo')) {
+            $cpuinfo = file_get_contents('/proc/cpuinfo');
+            preg_match_all('/^processor/m', $cpuinfo, $matches);
+            $ncpu = count($matches[0]);
+        }
+        return round(sys_getloadavg()[0] / $ncpu * 100, 2);
+    }
+
+    public function get_synxit_status(): array
+    {
+        $return = array();
+        $return["maintenance"] =  $this->config["maintenance"];
+        $return["version"] = $this->config["version"];
+        if ($return["maintenance"] == true) {
+            $return["code"] = 503;
+            $return["message"] = "Maintenance mode active";
+        } elseif ($this->get_cpu_usage() > 80) {
+            $return["code"] = 503;
+            $return["message"] = "Server currently overloaded";
+        } else {
+            $return["code"] = 200;
+            $return["message"] = "Everything operating normally";
+        }
+        return $return;
     }
 }
 
@@ -77,7 +109,9 @@ trait translate
     function __construct()
     {
         $this->translation = json_decode(file_get_contents($this->config["paths"]["main"] . "/core/translations/" . $this->lang . ".json"), true);
-        $this->synxit_var_replace = array("{__synxit_var_remote_ip}" => $_SERVER['REMOTE_ADDR'], "{__synxit_var_request_url}" => $_SERVER["PHP_SELF"]);
+        if ($this->is_web()) {
+            $this->synxit_var_replace = array("{__synxit_var_remote_ip}" => $_SERVER['REMOTE_ADDR'], "{__synxit_var_request_url}" => $_SERVER["PHP_SELF"]);
+        }
     }
 
     function translate(string $input): string
@@ -396,7 +430,7 @@ class session
             return false;
         }
         $password_hash = $user->get_password_hash();
-        if (hash("sha512", $password_hash . $this->data["login"]["challenge"]) === $challenge) {
+        if (hash("sha512", $password_hash . $this->data["login"]["challenge"]) === $challenge && time() <= $this->data["login"]["challenge_expire"]) {
             unset($this->data["login"]["challenge"]);
             $this->data["login"]["valid_challenge"] = true;
             if ($user->require_2fa()) {
@@ -427,7 +461,7 @@ class session
             $user = new \synxit\core\user($uid);
             $password_salt = $user->get_password_salt();
             $challenge = bin2hex(random_bytes(32));
-            $this->data = array("login" => array("challenge" => $challenge, "user" => $user->id));
+            $this->data = array("login" => array("challenge" => $challenge, "user" => $user->id, "challenge_expire" => time() + 10));
             return array("challenge" => $challenge, "salt" => $password_salt);
         } else {
             $this->data = array("login" => array("challenge" => "null", "user" => ""));
@@ -455,6 +489,7 @@ class session
     {
         unlink($this->config["paths"]["data"] . "/sessions/" . $this->id . ".json");
         unset($this->data);
+        setcookie("synxit_session", "", time() - 60 * 60 * 24, "/");
     }
     /**
      * Rewrite session data
@@ -477,8 +512,11 @@ class session
     }
     function __destruct()
     {
+
         if ($this->data !== null && $this->data !== array()) {
-            $this->data["last_access"] = time();
+            if ($this->access) {
+                $this->data["last_access"] = time();
+            }
             $this->write();
         }
     }
@@ -684,6 +722,10 @@ trait core
             }
         }
     }
+    public function is_web(): bool
+    {
+        return isset($_SERVER["HTTP_HOST"]);
+    }
 }
 
 namespace synxit;
@@ -697,6 +739,7 @@ class synxit
         \synxit\core\translate::__construct as private __translate_construct;
     }
     use \synxit\core\security;
+    use \synxit\core\status;
     use \synxit\core\cache;
     use \synxit\utils\core;
     use \synxit\apps\files;
@@ -711,13 +754,16 @@ class synxit
     }
 }
 $synxit = new \synxit\synxit();
-$logger = new \synxit\core\logger();
 
 
-if ($synxit->config["logging"]["access_log"]) {
-    $logger->access();
-}
-if ($synxit->check_blacklist($_SERVER['REMOTE_ADDR'])) {
-    new \synxit\core\error(3);
-    exit;
+/* Check if synxit accessed via webserver */
+if ($synxit->is_web()) {
+    $logger = new \synxit\core\logger();
+    if ($synxit->config["logging"]["access_log"]) {
+        $logger->access();
+    }
+    if ($synxit->check_blacklist($_SERVER['REMOTE_ADDR'])) {
+        new \synxit\core\error(3);
+        exit;
+    }
 }
