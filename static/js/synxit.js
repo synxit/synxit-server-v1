@@ -963,11 +963,10 @@ function uploadFilesToFileChunks(e, aesKey, callback) {
 }
 
 async function decryptFileChunks(c, aesKey, callback) {
-  var out = (await decryptAes(JSON.stringify(c[0]), aesKey)) + ",";
+  callback((await decryptAes(JSON.stringify(c[0]), aesKey)) + ",", 0, c.length);
   for (let i = 1; i < c.length; i++) {
-    out += await decryptAes(JSON.stringify(c[i]), aesKey);
+    callback(await decryptAes(JSON.stringify(c[i]), aesKey), i, c.length);
   }
-  callback(out);
 }
 
 async function upload_file_data_chunk(file, chunk, content) {
