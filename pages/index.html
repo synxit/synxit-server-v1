@@ -46,13 +46,13 @@
 
         <div class="synxit-context-menu" id="synxit-header-menu" style="top: 70px; right: 10px;">
             <div id="synxit-header-menu-user-row">
-                <div id="header-menu-status-btn" class="user-status-data-value-me"></div>
-                <div class="user-display-name-data-value-me"></div>
+                <div id="header-menu-status-btn" class="user-status-data-value-me" tabindex="0"></div>
+                <div class="user-display-name-data-value-me" tabindex="0"></div>
             </div>
             <div class="synxit-menu-option" id="snowflake-statustext" style="display: flex;">
                 <div>
-                    <label class="switch">
-                        <input type="checkbox" id="enable-snowflake">
+                    <label id="snowflake-switch-class" for="enable-snowflake" class="switch" tabindex="0">
+                        <input tabindex="-1" type="checkbox" id="enable-snowflake">
                         <span class="slider"></span>
                     </label>
                 </div>
@@ -62,17 +62,17 @@
                 <button style="display: none" type="button" id="retry">__MSG_popupRetry__</button>
 
             </div>
-            <div class="synxit-menu-option" id="header-menu-settings-btn">{__synxit_translate_settings}</div>
-            <div class="synxit-menu-option">{__synxit_translate_help}</div>
-            <div class="synxit-menu-option">{__synxit_translate_privacy}</div>
-            <div class="synxit-menu-option">{__synxit_translate_imprint}</div>
-            <div class="synxit-menu-option" id="synxit-menu-logout">{__synxit_translate_logout}</div>
+            <div class="synxit-menu-option" tabindex="0" id="header-menu-settings-btn">{__synxit_translate_settings}</div>
+            <div class="synxit-menu-option" tabindex="0">{__synxit_translate_help}</div>
+            <div class="synxit-menu-option" tabindex="0">{__synxit_translate_privacy}</div>
+            <div class="synxit-menu-option" tabindex="0">{__synxit_translate_imprint}</div>
+            <div class="synxit-menu-option" tabindex="0" id="synxit-menu-logout">{__synxit_translate_logout}</div>
 
         </div>
 
         <div class="synxit-context-menu" id="synxit-search-menu" style="top: 70px; right: 70px; display: none; min-height: 150px; width: 230px;">
             <div class="synxit-input-box-container">
-                <input class="synxit-input-box-input" autocomplete="off" />
+                <input class="synxit-input-box-input" id="synxit-search-menu-input" autocomplete="off" />
                 <div class="synxit-input-box-label secondary-background">Suche</div>
             </div>
         </div>
