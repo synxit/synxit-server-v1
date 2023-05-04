@@ -17,6 +17,7 @@ All types of contributions are encouraged and valued. See the [Table of Contents
 - [I Want To Contribute](#i-want-to-contribute)
 - [Reporting Bugs](#reporting-bugs)
 - [Suggesting Enhancements](#suggesting-enhancements)
+- [Translating](#translating)
 - [Your First Code Contribution](#your-first-code-contribution)
 - [Improving The Documentation](#improving-the-documentation)
 - [Styleguides](#styleguides)
@@ -125,6 +126,9 @@ Enhancement suggestions are tracked as [GitHub issues](https://github.com/synxit
 - **Explain why this enhancement would be useful** to most synxit users. You may also want to point out the other projects that solved it better and which could serve as inspiration.
 
 <!-- You might want to create an issue template for enhancement suggestions that can be used as a guide and that defines the structure of the information to be included. If you do so, reference it here in the description. -->
+
+### Translating
+This section guides you through the process of submitting translations to synxit: if you are interested in translating, translate the `/core/translations/en-us.json` file and save your work in `/core/translations/LANGUAGE-CODE.json` in the `translate` branch. Please only translate the JSON values, not the keys
 
 ### Your First Code Contribution
 
