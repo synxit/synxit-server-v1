@@ -33,6 +33,8 @@ declare(strict_types=1);
 
 namespace synxit\core;
 
+define("SYNXIT_VERSION", "0.0.1");
+
 trait config
 {
     /**
@@ -73,7 +75,7 @@ trait status
     {
         $return = array();
         $return["maintenance"] =  $this->config["maintenance"];
-        $return["version"] = $this->config["version"];
+        $return["version"] = SYNXIT_VERSION;
         if ($return["maintenance"] == true) {
             $return["code"] = 503;
             $return["message"] = "Maintenance mode active";
@@ -132,7 +134,7 @@ trait translate
     {
         $this->translation = json_decode(file_get_contents($this->config["paths"]["main"] . "/core/translations/" . $this->lang . ".json"), true);
         if ($this->is_web()) {
-            $this->synxit_var_replace = array("{__synxit_var_remote_ip}" => $_SERVER['REMOTE_ADDR'], "{__synxit_var_request_url}" => $_SERVER["PHP_SELF"]);
+            $this->synxit_var_replace = array("{__synxit_var_remote_ip}" => $_SERVER['REMOTE_ADDR'], "{__synxit_var_request_url}" => $_SERVER["PHP_SELF"], "{__synxit_var_bottom_right_message}" => "version v" . SYNXIT_VERSION);
         }
     }
 
