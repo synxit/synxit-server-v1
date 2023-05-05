@@ -250,7 +250,7 @@ class user
     public function __construct(string $user)
     {
         $this->__config_construct();
-        if ($this->validate_user($user)) {
+        if ($this->user_exist($user)) {
             $this->id = $user;
             $data = json_decode(file_get_contents($this->config["paths"]["data"] . "/users/" . $user . "/data.json"), true);
             $data["user_id"] = $user;
@@ -534,7 +534,7 @@ class session
     public function validate_challenge(string $challenge): bool
     {
         $uid = $this->data["login"]["user"];
-        if ($this->validate_user($uid)) {
+        if ($this->user_exist($uid)) {
             $user = new \synxit\core\user($uid);
         } else {
             unset($this->data["login"]);
@@ -570,10 +570,9 @@ class session
      * @param string $uid a user id
      * @return array
      */
-
     public function generate_challenge(string $uid): array
     {
-        if ($this->validate_user($uid)) {
+        if ($this->user_exist($uid)) {
             $user = new \synxit\core\user($uid);
             $password_salt = $user->get_password_salt();
             $challenge = bin2hex(random_bytes(32));
@@ -780,10 +779,11 @@ trait core
     function validate_user(string $user): bool
     {
         $user = trim($user);
-        if (!preg_match('/^[a-zA-Z0-9.]+$/', $user) || !is_dir($this->config["paths"]["data"] . "/users/" . $user) || !file_exists($this->config["paths"]["data"] . "/users/" . $user . "/data.json")) {
+        if (preg_match('/^[a-zA-Z0-9.]+$/', $user)) {
+            return true;
+        } else {
             return false;
         }
-        return true;
     }
 
     /**
@@ -943,6 +943,15 @@ trait core
     public function is_web(): bool
     {
         return isset($_SERVER["HTTP_HOST"]);
+    }
+
+    public function user_exist($username): bool
+    {
+        if (is_dir($this->config["paths"]["data"] . "/users/" . $username) && file_exists($this->config["paths"]["data"] . "/users/" . $username . "/data.json") && $this->validate_user($username)) {
+            return true;
+        } else {
+            return false;
+        }
     }
 }
 
