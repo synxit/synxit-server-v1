@@ -721,6 +721,21 @@ if (window.location.pathname === "/") {
         synxit("#synxit-search-menu").setStyle("display", "none");
       }
     });
+
+    // For tabbing for checkboxes with labels
+    document.querySelectorAll("label").forEach((x) => {
+      x.addEventListener(
+        "keypress",
+        function (evt) {
+          if (evt.key === " ") {
+            document.getElementById(x.htmlFor).checked =
+              !document.getElementById(x.htmlFor).checked;
+          }
+        },
+        false
+      );
+    });
+
     render_function_classes();
     synxit(true).init();
   });
@@ -1121,6 +1136,7 @@ window.addEventListener("keydown", function (e) {
       synxit("#synxit-search-menu").setStyle("display", "none");
     } else {
       synxit("#synxit-search-menu").setStyle("display", "block");
+      document.getElementById("synxit-search-menu-input").focus();
     }
   } else if (e.code === "KeyM" && e.ctrlKey) {
     e.preventDefault();
@@ -1130,6 +1146,7 @@ window.addEventListener("keydown", function (e) {
       synxit("#synxit-header-menu").setStyle("display", "none");
     } else {
       synxit("#synxit-header-menu").setStyle("display", "block");
+      document.querySelector("#header-menu-status-btn").focus();
     }
   }
 });

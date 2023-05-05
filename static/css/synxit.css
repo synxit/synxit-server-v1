@@ -814,6 +814,19 @@ a.synxit-login-link-dark {
   --c: #2040FF;
 }
 
+
+.synxit-bottom-right-message {
+  position: absolute;
+  bottom: 1px;
+  right: 1px;
+  color: var(--text-color);
+  padding: 5px;
+  border-top-left-radius: 8px;
+  border-top: 1px solid #666;
+  border-left: 1px solid #666;
+  background: #181818
+}
+
 /* SYNXIT SWITCHES */
 
 .switch {
