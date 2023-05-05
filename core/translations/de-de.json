@@ -40,7 +40,7 @@
         "{__synxit_translate_settings_social}": "Freunde",
         "{__synxit_translate_settings}": "Einstellungen",
         "{__synxit_translate_staff_only_error}": "STAFF ONLY",
-        "{__synxit_translate_staff_only_text}": "Es ist ein unerwarteter Fehler aufgetreten",
+        "{__synxit_translate_staff_only_text}": "Zugriff nur für Aministratoren",
         "{__synxit_translate_technical_data}": "Technische Daten",
         "{__synxit_translate_unexpected_error_text}": "Es ist ein unerwarteter Fehler aufgetreten",
         "{__synxit_translate_unexpected_error}": "Unerwartet Fehler",
