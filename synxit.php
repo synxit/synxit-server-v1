@@ -33,6 +33,8 @@ declare(strict_types=1);
 
 namespace synxit\core;
 
+define("SYNXIT_VERSION", "0.0.1");
+
 trait config
 {
     /**
@@ -73,7 +75,7 @@ trait status
     {
         $return = array();
         $return["maintenance"] =  $this->config["maintenance"];
-        $return["version"] = $this->config["version"];
+        $return["version"] = SYNXIT_VERSION;
         if ($return["maintenance"] == true) {
             $return["code"] = 503;
             $return["message"] = "Maintenance mode active";
@@ -125,17 +127,8 @@ trait security
 
 trait translate
 {
-    public $lang = "de-de";
     public $translation;
     public $synxit_var_replace;
-    function __construct()
-    {
-        $this->translation = json_decode(file_get_contents($this->config["paths"]["main"] . "/core/translations/" . $this->lang . ".json"), true);
-        if ($this->is_web()) {
-            $this->synxit_var_replace = array("{__synxit_var_remote_ip}" => $_SERVER['REMOTE_ADDR'], "{__synxit_var_request_url}" => $_SERVER["PHP_SELF"]);
-        }
-    }
-
     /**
      * Translate a string
      * @param string $input the string to translate
@@ -143,6 +136,12 @@ trait translate
      */
     function translate(string $input): string
     {
+        $this->lang = $GLOBALS["session"]->get_lang();
+        $this->translation = json_decode(file_get_contents($this->config["paths"]["main"] . "/core/translations/" . $this->lang . ".json"), true);
+        if ($this->is_web()) {
+            $this->synxit_var_replace = array("{__synxit_var_remote_ip}" => $_SERVER['REMOTE_ADDR'], "{__synxit_var_request_url}" => $_SERVER["PHP_SELF"], "{__synxit_var_bottom_right_message}" => "version v" . SYNXIT_VERSION);
+        }
+
         $c = $input;
         $translation_keys = array_keys($this->translation["data"]);
         for ($i = 0; $i < count($this->translation["data"]); $i++) {
@@ -251,7 +250,7 @@ class user
     public function __construct(string $user)
     {
         $this->__config_construct();
-        if ($this->validate_user($user)) {
+        if ($this->user_exist($user)) {
             $this->id = $user;
             $data = json_decode(file_get_contents($this->config["paths"]["data"] . "/users/" . $user . "/data.json"), true);
             $data["user_id"] = $user;
@@ -395,16 +394,13 @@ class user
 
 class error
 {
-    use \synxit\core\translate {
-        \synxit\core\translate::__construct as private __translate_construct;
-    }
+    use \synxit\core\translate;
     use \synxit\core\config {
         \synxit\core\config::__construct as private __config_construct;
     }
     public function __construct(int $error_code = 0)
     {
         $this->__config_construct();
-        $this->__translate_construct();
         $errors = array(
             0 => array(
                 "name" => "{__synxit_translate_unexpected_error}",
@@ -538,7 +534,7 @@ class session
     public function validate_challenge(string $challenge): bool
     {
         $uid = $this->data["login"]["user"];
-        if ($this->validate_user($uid)) {
+        if ($this->user_exist($uid)) {
             $user = new \synxit\core\user($uid);
         } else {
             unset($this->data["login"]);
@@ -574,10 +570,9 @@ class session
      * @param string $uid a user id
      * @return array
      */
-
     public function generate_challenge(string $uid): array
     {
-        if ($this->validate_user($uid)) {
+        if ($this->user_exist($uid)) {
             $user = new \synxit\core\user($uid);
             $password_salt = $user->get_password_salt();
             $challenge = bin2hex(random_bytes(32));
@@ -633,10 +628,22 @@ class session
         $this->user = new \synxit\core\user($this->data["user"]);
         unset($this->data["login"]);
     }
+
+    /**
+     * Get the current language
+     * @return string
+     * @todo implement a language selector
+     */
     public function get_lang(): string
     {
-        return "de-de";
+        if ($this->access) {
+            if (isset($this->user->user_data["settings"]["lang"])) {
+                return $this->user->user_data["settings"]["lang"];
+            }
+        }
+        return $this->config["defaults"]["lang"];
     }
+
     function __destruct()
     {
 
@@ -772,10 +779,11 @@ trait core
     function validate_user(string $user): bool
     {
         $user = trim($user);
-        if (!preg_match('/^[a-zA-Z0-9.]+$/', $user) || !is_dir($this->config["paths"]["data"] . "/users/" . $user) || !file_exists($this->config["paths"]["data"] . "/users/" . $user . "/data.json")) {
+        if (preg_match('/^[a-zA-Z0-9.]+$/', $user)) {
+            return true;
+        } else {
             return false;
         }
-        return true;
     }
 
     /**
@@ -936,6 +944,15 @@ trait core
     {
         return isset($_SERVER["HTTP_HOST"]);
     }
+
+    public function user_exist($username): bool
+    {
+        if (is_dir($this->config["paths"]["data"] . "/users/" . $username) && file_exists($this->config["paths"]["data"] . "/users/" . $username . "/data.json") && $this->validate_user($username)) {
+            return true;
+        } else {
+            return false;
+        }
+    }
 }
 
 namespace synxit;
@@ -945,9 +962,7 @@ class synxit
     use \synxit\core\config {
         \synxit\core\config::__construct as private __config_construct;
     }
-    use \synxit\core\translate {
-        \synxit\core\translate::__construct as private __translate_construct;
-    }
+    use \synxit\core\translate;
     use \synxit\core\security;
     use \synxit\core\status;
     use \synxit\core\cache;
@@ -957,7 +972,6 @@ class synxit
     public function __construct()
     {
         $this->__config_construct();
-        $this->__translate_construct();
     }
     public function __destruct()
     {
