@@ -114,13 +114,9 @@ if ($url === "/status") {
 } else if ($url === "/api/user") {
     include $synxit->config["paths"]["main"] . "/core/user.php";
 } else if (preg_match("/\/apps\/([a-z]\w+)\/index.html/", $url, $matches)) {
-    if (in_array($matches[1], $synxit->config["apps"])) {
-        load_file("apps/" . $matches[1] . "/index.html", "text/html");
-    }
+    load_file("apps/" . $matches[1] . "/index.html", "text/html");
 } else if (preg_match("/\/apps\/([a-z]\w+)\/script.js/", $url, $matches)) {
-    if (in_array($matches[1], $synxit->config["apps"])) {
-        load_file("apps/" . $matches[1] . "/script.js", "text/javascript");
-    }
+    load_file("apps/" . $matches[1] . "/script.js", "text/javascript");
 } else if (preg_match("/\/avatar\/([a-zA-Z0-9.]+$)/", $url, $matches)) {
     include $synxit->config["paths"]["main"] . "/core/avatar.php";
 } else {
