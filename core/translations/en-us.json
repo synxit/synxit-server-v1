@@ -4,6 +4,10 @@
             {
                 "name": "Adrian Zickner",
                 "email": "a.zickner@zickner.com"
+            },
+            {
+                "name": "Lennis Jaumann",
+                "email": "lennis.jaumann@synxit.de"
             }
         ]
     },
@@ -21,7 +25,9 @@
         "{__synxit_translate_copy}": "Copy",
         "{__synxit_translate_delete}": "Delete",
         "{__synxit_translate_dummy}": "Dummy Text",
-        "{__synxit_translate_email_address}": "Email adress",
+        "{__synxit_translate_email_address}": "Email address",
+        "{__synxit_translate_files_create_folder}": "====TODO====",
+        "{__synxit_translate_files_upload}": "====TODO====",
         "{__synxit_translate_forgot_password}": "Forgot Password?",
         "{__synxit_translate_go_back}": "Go back",
         "{__synxit_translate_good_afternoon}": "Good afternoon",
@@ -31,7 +37,7 @@
         "{__synxit_translate_imprint}": "Imprint",
         "{__synxit_translate_internal_error_text}": "An internal error has ocurred",
         "{__synxit_translate_internal_error}": "Internal error",
-        "{__synxit_translate_ip_address}": "IP-adress",
+        "{__synxit_translate_ip_address}": "IP-address",
         "{__synxit_translate_login}": "Sign in",
         "{__synxit_translate_logout}": "Sign out",
         "{__synxit_translate_not_found_error_text}": "Ressource not found",

@@ -156,6 +156,67 @@ trait translate
     }
 }
 
+use \PHPMailer\PHPMailer\PHPMailer;
+use \PHPMailer\PHPMailer\SMTP;
+use \PHPMailer\PHPMailer\Exception;
+
+class email
+{
+    use \synxit\core\config {
+        \synxit\core\config::__construct as private __config_construct;
+    }
+    use \synxit\utils\core;
+
+    private \PHPMailer\PHPMailer\PHPMailer $mail;
+
+    public function __construct()
+    {
+        $this->__config_construct();
+        require $this->config["paths"]["main"] . '/core/lib/PHPMailer/src/Exception.php';
+        require $this->config["paths"]["main"] . '/core/lib/PHPMailer/src/PHPMailer.php';
+        require $this->config["paths"]["main"] . '/core/lib/PHPMailer/src/SMTP.php';
+        $this->mail = new \PHPMailer\PHPMailer\PHPMailer(true);
+        $this->mail->isSMTP();
+        $this->mail->Host = $this->config["email"]["host"];
+        $this->mail->SMTPAuth = true;
+        $this->mail->Username = $this->config["email"]["username"];
+        $this->mail->Password = $this->config["email"]["password"];
+        $this->mail->SMTPSecure = \PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_SMTPS;
+        $this->mail->Port = $this->config["email"]["port"];
+        $this->mail->setFrom($this->config["email"]["from"], $this->config["email"]["from_name"]);
+    }
+
+    public function add_recipient(string $email, string $name = ""): void
+    {
+        $this->mail->addAddress($email, $name);
+    }
+
+    public function set_subject(string $subject): void
+    {
+        $this->mail->Subject = $subject;
+    }
+
+    public function set_body(string $body): void
+    {
+        $this->mail->Body = $body;
+    }
+
+    public function set_alt_body(string $alt_body): void
+    {
+        $this->mail->AltBody = $alt_body;
+    }
+
+    public function send(): bool
+    {
+        try {
+            $this->mail->send();
+            return true;
+        } catch (\PHPMailer\PHPMailer\Exception $e) {
+            return false;
+        }
+    }
+}
+
 trait cache
 {
     /**
