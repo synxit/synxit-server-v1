@@ -18,7 +18,6 @@
     --background: #fff;
     --text-color: #000;
     --secondary-background: #EEE;
-    --gradient-primary: linear-gradient(to right, #ccc, #EEE);
   }
 }
 
@@ -819,12 +818,14 @@ a.synxit-login-link-dark {
   position: absolute;
   bottom: 1px;
   right: 1px;
-  color: var(--text-color);
+  color: red;
   padding: 5px;
   border-top-left-radius: 8px;
-  border-top: 1px solid #666;
-  border-left: 1px solid #666;
-  background: #181818
+  border-top: 1px solid var(--border-color);
+  border-left: 1px solid var(--border-color);
+  background: var(--background);
+  user-select: none;
+  pointer-events: none;
 }
 
 /* SYNXIT SWITCHES */
