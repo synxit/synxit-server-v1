@@ -1014,6 +1014,30 @@ trait core
             return false;
         }
     }
+
+    public function create_user(string $username, string $hash, string $salt, array $data = array()): bool
+    {
+        if ($this->validate_user($username)) {
+            if ($this->user_exist($username)) {
+                return false;
+            }
+            mkdir($this->config["paths"]["data"] . "/users/" . $username);
+            mkdir($this->config["paths"]["data"] . "/users/" . $username . "/files");
+            if (isset($data["login_data"])) {
+                $data["login_data"]["password_hash"] = $hash;
+                $data["login_data"]["password_salt"] = $salt;
+                if (!isset($data["login_data"]["require_2FA"])) {
+                    $data["login_data"]["require_2FA"] = false;
+                }
+            } else {
+                $data["login_data"] = array("password_hash" => $hash, "password_salt" => $salt, "require_2FA" => false, "totp_secret" => "");
+            }
+            file_put_contents($this->config["paths"]["data"] . "/users/" . $username . "/data.json", json_encode($data));
+            return true;
+        } else {
+            return false;
+        }
+    }
 }
 
 namespace synxit;
