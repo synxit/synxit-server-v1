@@ -4,7 +4,26 @@
     </div>
     <div class="synxit-file-main-page">
         <div class="synxit-file-topbar">
-            <a href="#/files/"><img src="/static/img/home.svg" height="30px"></a>
+            <div id="synxit-file-app-create-menu" class="synxit-context-menu">
+                <div>
+                    <div style="display: flex">
+                        <img src="/static/img/folder.svg" height="20px" style="padding:5px; padding-left: 0px;">
+                        <div>
+                            {__synxit_translate_files_create_folder}
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <label class="cursor-pointer" for="file-upload-input">
+                        <div style="display: flex">
+                            <img src="/static/img/upload.svg" height="15px" style="padding:7.5px; padding-left: 0px;">
+                            {__synxit_translate_files_upload}
+                        </div>
+                        <input class="mobile-hide desktop-hide" id="file-upload-input" type="file" />
+                    </label>
+                </div>
+            </div>
+            <img src="/static/img/create.svg" id="synxit-file-app-create-menu-btn" /> <a href="#/files/"><img src="/static/img/home.svg" height="30px"></a>
             <div id="file-top-bar-path">
 
             </div>

@@ -190,6 +190,7 @@ a {
 }
 
 .synxit-file-topbar {
+  position: relative;
   display: flex;
   padding: 10px;
   padding-left: 10px;
@@ -224,7 +225,28 @@ a {
 }
 
 .synxit-file-topbar>img {
-  height: 30px;
+  padding: 2.5px;
+  height: 25px;
+  margin-right: 15px
+}
+
+.synxit-file-topbar>img:hover {
+  background: var(--background-hover);
+  transition: var(--transition);
+  border-radius: var(--round);
+  cursor: pointer;
+}
+
+.synxit-file-topbar>a>img {
+  padding: 2.5px;
+  height: 25px;
+}
+
+.synxit-file-topbar>a>img:hover {
+  background: var(--background-hover);
+  transition: var(--transition);
+  border-radius: var(--round);
+
 }
 
 .synxit-file-topbar>div {
@@ -234,8 +256,34 @@ a {
 }
 
 .synxit-file-topbar>div>img {
-  height: 20px;
-  margin: 5px;
+  height: 15px;
+  margin: 7.5px 2px;
+}
+
+#synxit-file-app-create-menu {
+  width: max-content;
+  top: 45px;
+  display: none;
+}
+
+#synxit-file-app-create-menu>div {
+  padding: 1px 10px;
+  font-size: 16px;
+  border-bottom: 1px solid var(--border-color);
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+#synxit-file-app-create-menu>div:hover {
+  background: var(--background-hover);
+}
+
+#synxit-file-app-create-menu>div:last-child {
+  border-bottom: none;
+}
+
+.synxit-header-status-icon.user-status-data-value-me {
+  pointer-events: none;
 }
 
 .synxit-context-menu {

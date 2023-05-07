@@ -149,3 +149,35 @@ if (!current_file_list.file) {
 }
 
 update_file_top_bar(parent_folder_path);
+
+function synxitFileAppCreateMenu() {
+  if (
+    document.querySelector("#synxit-file-app-create-menu").style.display ==
+    "block"
+  ) {
+    synxit("#synxit-file-app-create-menu").setStyle("display", "none");
+  } else {
+    synxit("#synxit-file-app-create-menu").setStyle("display", "block");
+  }
+}
+
+function hideFileAppMenu(e) {
+  if (
+    !e.target.matches("#synxit-file-app-create-menu-btn") &&
+    !document.querySelector("#synxit-file-app-create-menu").contains(e.target)
+  ) {
+    synxit("#synxit-file-app-create-menu").setStyle("display", "none");
+  }
+}
+
+window.addEventListener("click", hideFileAppMenu);
+document
+  .querySelector("#synxit-file-app-create-menu-btn")
+  .addEventListener("click", synxitFileAppCreateMenu);
+
+window.addEventListener("beforeunload", function (e) {
+  document
+    .querySelector("#synxit-file-app-create-menu-btn")
+    .removeEventListener("click", synxitFileAppCreateMenu);
+  window.removeEventListener("click", hideFileAppMenu);
+});
