@@ -127,17 +127,8 @@ trait security
 
 trait translate
 {
-    public $lang = "de-de";
     public $translation;
     public $synxit_var_replace;
-    function __construct()
-    {
-        $this->translation = json_decode(file_get_contents($this->config["paths"]["main"] . "/core/translations/" . $this->lang . ".json"), true);
-        if ($this->is_web()) {
-            $this->synxit_var_replace = array("{__synxit_var_remote_ip}" => $_SERVER['REMOTE_ADDR'], "{__synxit_var_request_url}" => $_SERVER["PHP_SELF"], "{__synxit_var_bottom_right_message}" => "version v" . SYNXIT_VERSION);
-        }
-    }
-
     /**
      * Translate a string
      * @param string $input the string to translate
@@ -145,6 +136,12 @@ trait translate
      */
     function translate(string $input): string
     {
+        $this->lang = $GLOBALS["session"]->get_lang();
+        $this->translation = json_decode(file_get_contents($this->config["paths"]["main"] . "/core/translations/" . $this->lang . ".json"), true);
+        if ($this->is_web()) {
+            $this->synxit_var_replace = array("{__synxit_var_remote_ip}" => $_SERVER['REMOTE_ADDR'], "{__synxit_var_request_url}" => $_SERVER["PHP_SELF"], "{__synxit_var_bottom_right_message}" => "version v" . SYNXIT_VERSION);
+        }
+
         $c = $input;
         $translation_keys = array_keys($this->translation["data"]);
         for ($i = 0; $i < count($this->translation["data"]); $i++) {
@@ -156,6 +153,67 @@ trait translate
             $c = str_replace($synxit_var_keys[$i], $this->synxit_var_replace[$synxit_var_keys[$i]], $c);
         }
         return $c;
+    }
+}
+
+use \PHPMailer\PHPMailer\PHPMailer;
+use \PHPMailer\PHPMailer\SMTP;
+use \PHPMailer\PHPMailer\Exception;
+
+class email
+{
+    use \synxit\core\config {
+        \synxit\core\config::__construct as private __config_construct;
+    }
+    use \synxit\utils\core;
+
+    private \PHPMailer\PHPMailer\PHPMailer $mail;
+
+    public function __construct()
+    {
+        $this->__config_construct();
+        require $this->config["paths"]["main"] . '/core/lib/PHPMailer/src/Exception.php';
+        require $this->config["paths"]["main"] . '/core/lib/PHPMailer/src/PHPMailer.php';
+        require $this->config["paths"]["main"] . '/core/lib/PHPMailer/src/SMTP.php';
+        $this->mail = new \PHPMailer\PHPMailer\PHPMailer(true);
+        $this->mail->isSMTP();
+        $this->mail->Host = $this->config["email"]["host"];
+        $this->mail->SMTPAuth = true;
+        $this->mail->Username = $this->config["email"]["username"];
+        $this->mail->Password = $this->config["email"]["password"];
+        $this->mail->SMTPSecure = \PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_SMTPS;
+        $this->mail->Port = $this->config["email"]["port"];
+        $this->mail->setFrom($this->config["email"]["from"], $this->config["email"]["from_name"]);
+    }
+
+    public function add_recipient(string $email, string $name = ""): void
+    {
+        $this->mail->addAddress($email, $name);
+    }
+
+    public function set_subject(string $subject): void
+    {
+        $this->mail->Subject = $subject;
+    }
+
+    public function set_body(string $body): void
+    {
+        $this->mail->Body = $body;
+    }
+
+    public function set_alt_body(string $alt_body): void
+    {
+        $this->mail->AltBody = $alt_body;
+    }
+
+    public function send(): bool
+    {
+        try {
+            $this->mail->send();
+            return true;
+        } catch (\PHPMailer\PHPMailer\Exception $e) {
+            return false;
+        }
     }
 }
 
@@ -253,7 +311,7 @@ class user
     public function __construct(string $user)
     {
         $this->__config_construct();
-        if ($this->validate_user($user)) {
+        if ($this->user_exist($user)) {
             $this->id = $user;
             $data = json_decode(file_get_contents($this->config["paths"]["data"] . "/users/" . $user . "/data.json"), true);
             $data["user_id"] = $user;
@@ -397,16 +455,13 @@ class user
 
 class error
 {
-    use \synxit\core\translate {
-        \synxit\core\translate::__construct as private __translate_construct;
-    }
+    use \synxit\core\translate;
     use \synxit\core\config {
         \synxit\core\config::__construct as private __config_construct;
     }
     public function __construct(int $error_code = 0)
     {
         $this->__config_construct();
-        $this->__translate_construct();
         $errors = array(
             0 => array(
                 "name" => "{__synxit_translate_unexpected_error}",
@@ -540,7 +595,7 @@ class session
     public function validate_challenge(string $challenge): bool
     {
         $uid = $this->data["login"]["user"];
-        if ($this->validate_user($uid)) {
+        if ($this->user_exist($uid)) {
             $user = new \synxit\core\user($uid);
         } else {
             unset($this->data["login"]);
@@ -576,10 +631,9 @@ class session
      * @param string $uid a user id
      * @return array
      */
-
     public function generate_challenge(string $uid): array
     {
-        if ($this->validate_user($uid)) {
+        if ($this->user_exist($uid)) {
             $user = new \synxit\core\user($uid);
             $password_salt = $user->get_password_salt();
             $challenge = bin2hex(random_bytes(32));
@@ -635,10 +689,22 @@ class session
         $this->user = new \synxit\core\user($this->data["user"]);
         unset($this->data["login"]);
     }
+
+    /**
+     * Get the current language
+     * @return string
+     * @todo implement a language selector
+     */
     public function get_lang(): string
     {
-        return "de-de";
+        if ($this->access) {
+            if (isset($this->user->user_data["settings"]["lang"])) {
+                return $this->user->user_data["settings"]["lang"];
+            }
+        }
+        return $this->config["defaults"]["lang"];
     }
+
     function __destruct()
     {
 
@@ -774,10 +840,11 @@ trait core
     function validate_user(string $user): bool
     {
         $user = trim($user);
-        if (!preg_match('/^[a-zA-Z0-9.]+$/', $user) || !is_dir($this->config["paths"]["data"] . "/users/" . $user) || !file_exists($this->config["paths"]["data"] . "/users/" . $user . "/data.json")) {
+        if (preg_match('/^[a-zA-Z0-9.]+$/', $user)) {
+            return true;
+        } else {
             return false;
         }
-        return true;
     }
 
     /**
@@ -938,6 +1005,15 @@ trait core
     {
         return isset($_SERVER["HTTP_HOST"]);
     }
+
+    public function user_exist($username): bool
+    {
+        if (is_dir($this->config["paths"]["data"] . "/users/" . $username) && file_exists($this->config["paths"]["data"] . "/users/" . $username . "/data.json") && $this->validate_user($username)) {
+            return true;
+        } else {
+            return false;
+        }
+    }
 }
 
 namespace synxit;
@@ -947,9 +1023,7 @@ class synxit
     use \synxit\core\config {
         \synxit\core\config::__construct as private __config_construct;
     }
-    use \synxit\core\translate {
-        \synxit\core\translate::__construct as private __translate_construct;
-    }
+    use \synxit\core\translate;
     use \synxit\core\security;
     use \synxit\core\status;
     use \synxit\core\cache;
@@ -959,7 +1033,6 @@ class synxit
     public function __construct()
     {
         $this->__config_construct();
-        $this->__translate_construct();
     }
     public function __destruct()
     {
