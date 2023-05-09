@@ -92,12 +92,17 @@ function load_file(string $f, string $mime = null): void
 
 foreach ($allowed_files as $af) {
     if (in_array($url, $af["url"])) {
-        if ($af["require_auth"] && !$session->access) {
-            header("Location: /auth/");
-            exit;
-        } else if ($af["login"] && $session->access) {
-            header("Location: /");
-            exit;
+        if (isset($af["require_auth"])) {
+            if ($af["require_auth"] && !$session->access) {
+                header("Location: /auth/");
+                exit;
+            }
+        }
+        if (isset($af["login"])) {
+            if ($af["login"] && $session->access) {
+                header("Location: /");
+                exit;
+            }
         }
         load_file($af["file"]);
         exit();
@@ -118,6 +123,7 @@ if ($url === "/status") {
 } else if (preg_match("/\/apps\/([a-z]\w+)\/script.js/", $url, $matches)) {
     load_file("apps/" . $matches[1] . "/script.js", "text/javascript");
 } else if (preg_match("/\/avatar\/([a-zA-Z0-9.]+$)/", $url, $matches)) {
+    $avatar_user = new \synxit\core\user($matches[1]);
     include $synxit->config["paths"]["main"] . "/core/avatar.php";
 } else {
     new \synxit\core\error(4);
