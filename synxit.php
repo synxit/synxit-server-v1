@@ -724,11 +724,12 @@ trait files
     /**
      * Update the Virtual File System Constructor
      * @param array $vfsc the new vfsc
-     * @return array
+     * @return bool
      */
-    public function update_vfsc(array $vfsc)
+    public function update_vfsc(array $vfsc): bool
     {
         file_put_contents($this->config["paths"]["data"] . "/users/" . $this->id . "/files/vfsc.json", json_encode($vfsc));
+        return true;
     }
 
     /**
@@ -777,7 +778,11 @@ trait files
      */
     public function get_file_data_chunk(int $file_id, int $chunk_id): array|false
     {
-        return json_decode(file_get_contents($this->config["paths"]["data"] . "/users/" . $this->id . "/files/" . $file_id . "/" . dechex($chunk_id) . ".json"));
+        if (file_exists($this->config["paths"]["data"] . "/users/" . $this->id . "/files/" . $file_id . "/" . dechex($chunk_id) . ".json")) {
+            return json_decode(file_get_contents($this->config["paths"]["data"] . "/users/" . $this->id . "/files/" . $file_id . "/" . dechex($chunk_id) . ".json"));
+        } else {
+            return false;
+        }
     }
 }
 
