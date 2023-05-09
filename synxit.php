@@ -747,7 +747,7 @@ trait files
      * @param array $content the chunk content
      * @return bool
      */
-    public function upload_file_data_chunk(int $file_id, int $chunk_id, array $content): bool
+    public function upload_file_data_chunk(int $file_id, int $chunk_id, string $content): bool
     {
         if (!is_dir($this->config["paths"]["data"] . "/users/" . $this->id . "/files/" . $file_id)) {
             mkdir($this->config["paths"]["data"] . "/users/" . $this->id . "/files/" . $file_id);
@@ -761,11 +761,12 @@ trait files
      * @param int $file_id a file id
      * @return void
      */
-    public function delete_file(int $file_id): void
+    public function delete_file(int $file_id): bool
     {
         if (is_dir($this->config["paths"]["data"] . "/users/" . $this->id . "/files/" . $file_id)) {
             $this->rmdir($this->config["paths"]["data"] . "/users/" . $this->id . "/files/" . $file_id);
         }
+        return true;
     }
 
     /**
