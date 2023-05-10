@@ -413,13 +413,46 @@ function delete_file_vfsc(path_tree, path) {
   return delete_path(path_tree, x);
 }
 
-synxit.prototype.showNotification = function (
-  title,
-  type,
-  content,
-  callback,
-  timeout
-) {
+function add_file_vfsc(path_tree, path) {
+  if (path.length == 0) {
+    return path_tree;
+  }
+  function delete_path(obj, [prop, ...rest], name, id, size) {
+    if (!rest.length) {
+      obj[prop][name] = {
+        file: true,
+        id: id,
+        size: size,
+      };
+      return true;
+    } else {
+      return delete_path(obj[prop], rest, name, id, size);
+    }
+  }
+  var x = ["_content"];
+  for (let i = 0; i < path.length - 1; i++) {
+    x.push(path[i]);
+    x.push("_content");
+  }
+  x.push(path[path.length - 1]);
+  return delete_path(path_tree, x);
+}
+
+function synxitFileAppCreateMenu() {
+  if (document.querySelector("#synxit-file-app-create-menu").style.display == "block") {
+    synxit("#synxit-file-app-create-menu").setStyle("display", "none");
+  } else {
+    synxit("#synxit-file-app-create-menu").setStyle("display", "block");
+  }
+}
+
+function hideFileAppMenu(e) {
+  if (!e.target.matches("#synxit-file-app-create-menu-btn") && !document.querySelector("#synxit-file-app-create-menu").contains(e.target)) {
+    synxit("#synxit-file-app-create-menu").setStyle("display", "none");
+  }
+}
+
+synxit.prototype.showNotification = function (title, type, content, callback, timeout) {
   function native(t, msg, icon = "/static/img/icon.svg") {
     if (!("Notification" in window)) {
       alert("This browser does not support desktop notification");
@@ -949,6 +982,141 @@ function makeRequest(url, data) {
   });
 }
 
+async function update_file_list(currentpath) {
+  var path = currentpath.split("/");
+  path.shift();
+  if (currentpath.endsWith("/")) {
+    path.pop();
+  }
+  // get current file list
+  var current_file_list = list_file_vfsc((await getVFSC())["data"], path);
+
+  if (!current_file_list.file) {
+    if (!currentpath.endsWith("/")) {
+      window.location.hash = window.location.hash + "/";
+    }
+    current_file_list = current_file_list["_content"];
+    var flist = [];
+    const array_keys = Object.keys(current_file_list);
+
+    for (let i = 0; i < array_keys.length; i++) {
+      const element = current_file_list[array_keys[i]];
+      if (element["file"]) {
+        var icon = "/static/img/file.svg";
+      } else {
+        var icon = "/static/img/folder.svg";
+      }
+      flist.push({
+        text: array_keys[i],
+        icon: icon,
+        click: () => {
+          if (element["file"]) {
+            var link = "#/files" + currentpath + array_keys[i];
+          } else {
+            var link = "#/files" + currentpath + array_keys[i] + "/";
+          }
+          window.location.hash = link;
+        },
+      });
+    }
+
+    //Right Click Menu Options
+    var options = {
+      icon: true,
+      contextMenu: true,
+      contextMenuHandler: [
+        {
+          text: "Löschen", //Delete
+          click: (e) => {
+            console.log(e);
+          },
+        },
+        {
+          text: "Kopieren", //Copy
+          click: (e) => {
+            console.log(e);
+          },
+        },
+        {
+          text: "Details", //Details
+          click: (e) => {
+            console.log(currentpath + e.innerText);
+          },
+        },
+      ],
+    };
+
+    synxit("#synxit-file-app-main-list").createList(flist, options);
+
+    var parent_folder_path = currentpath;
+  } else {
+    // Code for File Top Bar
+    var parent_folder_path = currentpath.split("/");
+    parent_folder_path.pop();
+    parent_folder_path = parent_folder_path.join("/");
+
+    load_file_vfsc(current_file_list["id"], "26cc700396b6260a6024450b765c0c6c10efb9c7f3b049e60b5f0cfc7bb42754", current_file_list["size"]);
+  }
+  update_file_top_bar(parent_folder_path);
+}
+
+async function getVFSC() {
+  var data = JSON.stringify({
+    function: "get_vfsc",
+  });
+  return await makeRequest("/api/files", data);
+}
+
+async function setVFSC(vfsc) {
+  var data = JSON.stringify({
+    function: "update_vfsc",
+    data: {
+      vfsc: vfsc,
+    },
+  });
+  return await makeRequest("/api/files", data);
+}
+
+async function load_file_vfsc(file, key, size) {
+  const aesKey = await importAESCryptoKey(key);
+  var x = [];
+  for (let i = 0; i < size; i++) {
+    var chunk = await get_file_data_chunk(file, i);
+    if (chunk.success) {
+      if (i == 0) {
+        synxit("#synxit-file-app-main-list").showLoader();
+      }
+      for (let k = 0; k < chunk["data"].length; k++) {
+        x.push(chunk["data"][k]);
+      }
+    } else {
+      telemetry("server", "error", "file chunk not found, abort file chunk loading [file: " + file + ", chunk_id: " + i + "] ");
+      return false;
+    }
+  }
+  telemetry("client", "success", "Downloaded all chunks successfully");
+
+  var fileURI = "";
+  var fileType = "";
+  decryptFileChunks(x, aesKey, (c, p, f) => {
+    fileURI += c;
+    if (p === 0) {
+      fileType = c;
+    }
+    if (p + 1 === f) {
+      if (fileType.startsWith("data:video/")) {
+        document.getElementById("synxit-file-app-main-list").innerHTML =
+          '<video style="width: calc(100% - 40px); height: calc(100% - 40px); padding: 15px 20px; object-fit: contain" controls id="file-view-element"></video>';
+        document.getElementById("file-view-element").src = fileURI;
+      } else if (fileType.startsWith("data:image/")) {
+        document.getElementById("synxit-file-app-main-list").innerHTML =
+          '<img style="width: calc(100% - 40px); height: calc(100% - 40px); padding: 15px 20px; object-fit: contain" id="file-view-element" />';
+        document.getElementById("file-view-element").src = fileURI;
+      }
+      telemetry("client", "success", "All Chunks decrypted");
+    }
+  });
+}
 function time_ago(time) {
   switch (typeof time) {
     case "number":
