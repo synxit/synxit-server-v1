@@ -895,8 +895,11 @@ trait core
      * @param string $ip The IP address to locate
      * @return array An array with the location data
      */
-    public function locate_ip_address($ip): array
+    public function locate_ip_address($ip): array|false
     {
+        if (!$this->validate_ip($ip)) {
+            return false;
+        }
         if ($this->check_cache("locate_ip_address", $ip, 5 * 60 * 60)) {
             $data = $this->get_cache("locate_ip_address", $ip);
         } else {
@@ -906,6 +909,14 @@ trait core
         return json_decode($data, true);
     }
 
+    public function validate_ip($ip): bool
+    {
+        if (filter_var($ip, FILTER_VALIDATE_IP)) {
+            return true;
+        } else {
+            return false;
+        }
+    }
 
     /**
      * Check if a string is a valid JSON
