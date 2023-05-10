@@ -99,15 +99,21 @@ trait security
      * @param string $user_agent the user agent of the user
      * @return void
      */
-    public function failed_auth(string $user, string $ip, $user_agent = null)
+    public function failed_auth(string $user, string $ip)
     {
-        $blocked_ips = json_decode(file_get_contents($this->config["paths"]["data"] . "/blocked_ips.json"), true);
-        if (!isset($blocked_ips["failed_auth"][$ip])) {
-            $blocked_ips["failed_auth"][$ip] = array();
-            $blocked_ips["failed_auth"][$ip]["count"] = 1;
+        if (file_exists($this->config["paths"]["data"] . "/failed_auth.json")) {
+            $failed_auth = json_decode(file_get_contents($this->config["paths"]["data"] . "/failed_auth.json"), true);
+        } else {
+            $failed_auth = array();
         }
-        $blocked_ips["failed_auth"][$ip]["count"] += 1;
-        file_put_contents($this->config["paths"]["data"] . "/blocked_ips.json", json_encode($blocked_ips));
+        for ($i = 0; $i < count($failed_auth); $i++) {
+            if ((time() - $failed_auth[$i]["time"]) > 60) {
+                unset($failed_auth[$i]);
+            }
+            sort($failed_auth);
+        }
+        $failed_auth[] = array("user" => $user, "ip" => $ip, "time" => time());
+        file_put_contents($this->config["paths"]["data"] . "/failed_auth.json", json_encode($failed_auth));
     }
 
     /**

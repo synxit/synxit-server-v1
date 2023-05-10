@@ -24,10 +24,7 @@ if ($data["function"] == "get_challenge") {
     } else {
         echo json_encode(array("success" => false));
         //reports invalid credentials to the user
-        $blocked_ips = json_decode(file_get_contents($synxit->config["paths"]["data"] . "/blocked_ips.json"), true);
-        $IP = $_SERVER['REMOTE_ADDR'];
-        $blocked_ips[$IP] += 1;
-        file_put_contents($synxit->config["paths"]["data"] . "/blocked_ips.json", json_encode($blocked_ips));
+        $synxit->failed_auth($session->data["login"]["user"], $_SERVER["REMOTE_ADDR"]);
     }
 } else if ($data["function"] == "auth_totp") {
     $user = new \synxit\core\user($session->data["login"]["user"]);
