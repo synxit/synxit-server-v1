@@ -27,7 +27,7 @@ if ($session->access) {
     } else if ($data["function"] == "get_vfsc") {
         $vfsc = $session->user->get_vfsc();
         if (is_array($vfsc)) {
-            echo json_encode(array("success" => true));
+            echo json_encode(array("success" => true, "data" => $vfsc));
         } else {
             echo json_encode(array("success" => false));
         }
