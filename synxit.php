@@ -101,6 +101,80 @@ trait security
      */
     public function failed_auth(string $user, string $ip)
     {
+        $this->cleanup_failed_auth();
+        if (file_exists($this->config["paths"]["data"] . "/failed_auth.json")) {
+            $failed_auth = json_decode(file_get_contents($this->config["paths"]["data"] . "/failed_auth.json"), true);
+        } else {
+            $failed_auth = array();
+        }
+
+        $failed_auth[] = array("user" => $user, "ip" => $ip, "time" => time());
+
+        file_put_contents($this->config["paths"]["data"] . "/failed_auth.json", json_encode($failed_auth));
+    }
+
+    /**
+     * Check if a IP or user is temporary blocked
+     * @param string $user the user to check
+     * @param string $ip the ip to check
+     * @return bool
+     */
+    public function check_blocked(string $user, string $ip): bool
+    {
+        $this->cleanup_failed_auth();
+        if (file_exists($this->config["paths"]["data"] . "/failed_auth.json")) {
+            $failed_auth = json_decode(file_get_contents($this->config["paths"]["data"] . "/failed_auth.json"), true);
+        } else {
+            $failed_auth = array();
+            return false;
+        }
+
+        $ip_count = 0;
+        $user_count = 0;
+
+        for ($i = 0; $i < count($failed_auth); $i++) {
+            if ($failed_auth[$i]["user"] == $user) {
+                $user_count++;
+            }
+            if ($failed_auth[$i]["ip"] == $ip) {
+                $ip_count++;
+            }
+        }
+
+        if ($ip_count >= $this->config["security"]["failed_auth_ip_limit"]) {
+            return true;
+        } else {
+            if ($user_count >= $this->config["security"]["failed_auth_user_limit"]) {
+                if ($this->user_exist($user)) {
+                    $u = new \synxit\core\user($user);
+                    $u->lock();
+                    return true;
+                }
+            }
+            return false;
+        }
+    }
+
+    /**
+     * Check if a IP is on the static blacklist
+     * @param string $ip the ip to check
+     * @return bool
+     */
+    public function check_blacklist($ip)
+    {
+        if (in_array($ip, $this->config["security"]["ip"]["blacklist"])) {
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    /**
+     * Cleanup the failed auth file
+     * @return void
+     */
+    private function cleanup_failed_auth()
+    {
         if (file_exists($this->config["paths"]["data"] . "/failed_auth.json")) {
             $failed_auth = json_decode(file_get_contents($this->config["paths"]["data"] . "/failed_auth.json"), true);
         } else {
@@ -112,22 +186,7 @@ trait security
             }
             sort($failed_auth);
         }
-        $failed_auth[] = array("user" => $user, "ip" => $ip, "time" => time());
         file_put_contents($this->config["paths"]["data"] . "/failed_auth.json", json_encode($failed_auth));
-    }
-
-    /**
-     * Check if a ip is blocked
-     * @param string $ip the ip to check
-     * @return bool
-     * @todo implement a check for the failed auth count
-     */
-    public function check_blacklist(string $ip): bool
-    {
-        if (in_array($ip, $this->config["security"]["ip"]["blacklist"])) {
-            return true;
-        }
-        return false;
     }
 }
 
@@ -347,6 +406,34 @@ class user
         }
     }
 
+    /**
+     * Save user data in data.json
+     * @return void
+     */
+    private function save()
+    {
+        file_put_contents($this->config["paths"]["data"] . "/users/" . $this->id . "/data.json", json_encode($this->user_data));
+    }
+
+    /**
+     * Lock user account to prevent logins
+     * @return void
+     * @todo implement Email Notification
+     */
+    public function lock()
+    {
+        $this->user_data["lock"] = array("secret" => $this->generate_secret(32), "locked" => true);
+        $this->save();
+    }
+
+    public function is_locked()
+    {
+        if ($this->user_data["lock"]["locked"]) {
+            return true;
+        } else {
+            return false;
+        }
+    }
     /**
      * Set user Status
      * @param array $data
@@ -927,6 +1014,16 @@ trait core
         } else {
             return false;
         }
+    }
+
+    public function generate_secret(int $length): string
+    {
+        $chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+        $secret = "";
+        for ($i = 0; $i < $length; $i++) {
+            $secret .= $chars[rand(0, strlen($chars) - 1)];
+        }
+        return $secret;
     }
 
     /**
