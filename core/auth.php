@@ -6,12 +6,12 @@ header("Content-Type: application/json");
 $data = json_decode(file_get_contents("php://input"), true);
 
 if ($data["function"] == "get_challenge") {
-    $blocked = $synxit->check_blocked($data["data"]["user"], $_REQUEST["REMOTE_ADDR"]);
+    $blocked = $synxit->check_blocked($data["data"]["user"], $_SERVER["REMOTE_ADDR"]);
+    $session->generate_session();
     if ($blocked) {
         echo json_encode(array("success" => false));
         return;
     }
-    $session->generate_session();
     $challenge_data = $session->generate_challenge($data["data"]["user"]);
     echo json_encode(array("success" => true, "data" => $challenge_data));
 } else if ($data["function"] == "validate_challenge") {

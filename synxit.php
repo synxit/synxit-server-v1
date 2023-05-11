@@ -143,16 +143,15 @@ trait security
 
         if ($ip_count >= $this->config["security"]["failed_auth_ip_limit"]) {
             return true;
-        } else {
-            if ($user_count >= $this->config["security"]["failed_auth_user_limit"]) {
-                if ($this->user_exist($user)) {
-                    $u = new \synxit\core\user($user);
-                    $u->lock();
-                    return true;
-                }
-            }
-            return false;
         }
+        if ($user_count >= $this->config["security"]["failed_auth_user_limit"]) {
+            if ($this->user_exist($user)) {
+                $u = new \synxit\core\user($user);
+                $u->lock();
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -365,7 +364,7 @@ class user
     use \synxit\utils\core;
     use \synxit\core\cache;
     use \synxit\apps\files;
-    public readonly array $user_data;
+    public array $user_data;
     public readonly string $id;
     public readonly bool $status;
     private $user_error_array = array("success" => false, "error" => array("msg" => "user not found"));
@@ -422,7 +421,7 @@ class user
      */
     public function lock()
     {
-        $this->user_data["lock"] = array("secret" => $this->generate_secret(32), "locked" => true);
+        $this->user_data["lock"] = array("secret" => $this->generate_secret(64), "locked" => true);
         $this->save();
     }
 
