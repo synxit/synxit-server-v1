@@ -99,29 +99,93 @@ trait security
      * @param string $user_agent the user agent of the user
      * @return void
      */
-    public function failed_auth(string $user, string $ip, $user_agent = null)
+    public function failed_auth(string $user, string $ip)
     {
-        $blocked_ips = json_decode(file_get_contents($this->config["paths"]["data"] . "/blocked_ips.json"), true);
-        if (!isset($blocked_ips["failed_auth"][$ip])) {
-            $blocked_ips["failed_auth"][$ip] = array();
-            $blocked_ips["failed_auth"][$ip]["count"] = 1;
+        $this->cleanup_failed_auth();
+        if (file_exists($this->config["paths"]["data"] . "/failed_auth.json")) {
+            $failed_auth = json_decode(file_get_contents($this->config["paths"]["data"] . "/failed_auth.json"), true);
+        } else {
+            $failed_auth = array();
         }
-        $blocked_ips["failed_auth"][$ip]["count"] += 1;
-        file_put_contents($this->config["paths"]["data"] . "/blocked_ips.json", json_encode($blocked_ips));
+
+        $failed_auth[] = array("user" => $user, "ip" => $ip, "time" => time());
+
+        file_put_contents($this->config["paths"]["data"] . "/failed_auth.json", json_encode($failed_auth));
     }
 
     /**
-     * Check if a ip is blocked
+     * Check if a IP or user is temporary blocked
+     * @param string $user the user to check
      * @param string $ip the ip to check
      * @return bool
-     * @todo implement a check for the failed auth count
      */
-    public function check_blacklist(string $ip): bool
+    public function check_blocked(string $user, string $ip): bool
+    {
+        $this->cleanup_failed_auth();
+        if (file_exists($this->config["paths"]["data"] . "/failed_auth.json")) {
+            $failed_auth = json_decode(file_get_contents($this->config["paths"]["data"] . "/failed_auth.json"), true);
+        } else {
+            $failed_auth = array();
+            return false;
+        }
+
+        $ip_count = 0;
+        $user_count = 0;
+
+        for ($i = 0; $i < count($failed_auth); $i++) {
+            if ($failed_auth[$i]["user"] == $user) {
+                $user_count++;
+            }
+            if ($failed_auth[$i]["ip"] == $ip) {
+                $ip_count++;
+            }
+        }
+
+        if ($ip_count >= $this->config["security"]["failed_auth_ip_limit"]) {
+            return true;
+        }
+        if ($user_count >= $this->config["security"]["failed_auth_user_limit"]) {
+            if ($this->user_exist($user)) {
+                $u = new \synxit\core\user($user);
+                $u->lock();
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Check if a IP is on the static blacklist
+     * @param string $ip the ip to check
+     * @return bool
+     */
+    public function check_blacklist($ip)
     {
         if (in_array($ip, $this->config["security"]["ip"]["blacklist"])) {
             return true;
+        } else {
+            return false;
         }
-        return false;
+    }
+
+    /**
+     * Cleanup the failed auth file
+     * @return void
+     */
+    private function cleanup_failed_auth()
+    {
+        if (file_exists($this->config["paths"]["data"] . "/failed_auth.json")) {
+            $failed_auth = json_decode(file_get_contents($this->config["paths"]["data"] . "/failed_auth.json"), true);
+        } else {
+            $failed_auth = array();
+        }
+        for ($i = 0; $i < count($failed_auth); $i++) {
+            if ((time() - $failed_auth[$i]["time"]) > 60) {
+                unset($failed_auth[$i]);
+            }
+            sort($failed_auth);
+        }
+        file_put_contents($this->config["paths"]["data"] . "/failed_auth.json", json_encode($failed_auth));
     }
 }
 
@@ -300,7 +364,7 @@ class user
     use \synxit\utils\core;
     use \synxit\core\cache;
     use \synxit\apps\files;
-    public readonly array $user_data;
+    public array $user_data;
     public readonly string $id;
     public readonly bool $status;
     private $user_error_array = array("success" => false, "error" => array("msg" => "user not found"));
@@ -341,6 +405,34 @@ class user
         }
     }
 
+    /**
+     * Save user data in data.json
+     * @return void
+     */
+    private function save()
+    {
+        file_put_contents($this->config["paths"]["data"] . "/users/" . $this->id . "/data.json", json_encode($this->user_data));
+    }
+
+    /**
+     * Lock user account to prevent logins
+     * @return void
+     * @todo implement Email Notification
+     */
+    public function lock()
+    {
+        $this->user_data["lock"] = array("secret" => $this->generate_secret(64), "locked" => true);
+        $this->save();
+    }
+
+    public function is_locked()
+    {
+        if ($this->user_data["lock"]["locked"]) {
+            return true;
+        } else {
+            return false;
+        }
+    }
     /**
      * Set user Status
      * @param array $data
@@ -724,11 +816,12 @@ trait files
     /**
      * Update the Virtual File System Constructor
      * @param array $vfsc the new vfsc
-     * @return array
+     * @return bool
      */
-    public function update_vfsc(array $vfsc)
+    public function update_vfsc(array $vfsc): bool
     {
         file_put_contents($this->config["paths"]["data"] . "/users/" . $this->id . "/files/vfsc.json", json_encode($vfsc));
+        return true;
     }
 
     /**
@@ -747,7 +840,7 @@ trait files
      * @param array $content the chunk content
      * @return bool
      */
-    public function upload_file_data_chunk(int $file_id, int $chunk_id, array $content): bool
+    public function upload_file_data_chunk(int $file_id, int $chunk_id, string $content): bool
     {
         if (!is_dir($this->config["paths"]["data"] . "/users/" . $this->id . "/files/" . $file_id)) {
             mkdir($this->config["paths"]["data"] . "/users/" . $this->id . "/files/" . $file_id);
@@ -761,11 +854,12 @@ trait files
      * @param int $file_id a file id
      * @return void
      */
-    public function delete_file(int $file_id): void
+    public function delete_file(int $file_id): bool
     {
         if (is_dir($this->config["paths"]["data"] . "/users/" . $this->id . "/files/" . $file_id)) {
             $this->rmdir($this->config["paths"]["data"] . "/users/" . $this->id . "/files/" . $file_id);
         }
+        return true;
     }
 
     /**
@@ -776,7 +870,11 @@ trait files
      */
     public function get_file_data_chunk(int $file_id, int $chunk_id): array|false
     {
-        return json_decode(file_get_contents($this->config["paths"]["data"] . "/users/" . $this->id . "/files/" . $file_id . "/" . dechex($chunk_id) . ".json"));
+        if (file_exists($this->config["paths"]["data"] . "/users/" . $this->id . "/files/" . $file_id . "/" . dechex($chunk_id) . ".json")) {
+            return json_decode(file_get_contents($this->config["paths"]["data"] . "/users/" . $this->id . "/files/" . $file_id . "/" . dechex($chunk_id) . ".json"));
+        } else {
+            return false;
+        }
     }
 }
 
@@ -894,8 +992,11 @@ trait core
      * @param string $ip The IP address to locate
      * @return array An array with the location data
      */
-    public function locate_ip_address($ip): array
+    public function locate_ip_address($ip): array|false
     {
+        if (!$this->validate_ip($ip)) {
+            return false;
+        }
         if ($this->check_cache("locate_ip_address", $ip, 5 * 60 * 60)) {
             $data = $this->get_cache("locate_ip_address", $ip);
         } else {
@@ -905,6 +1006,24 @@ trait core
         return json_decode($data, true);
     }
 
+    public function validate_ip($ip): bool
+    {
+        if (filter_var($ip, FILTER_VALIDATE_IP)) {
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    public function generate_secret(int $length): string
+    {
+        $chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+        $secret = "";
+        for ($i = 0; $i < $length; $i++) {
+            $secret .= $chars[rand(0, strlen($chars) - 1)];
+        }
+        return $secret;
+    }
 
     /**
      * Check if a string is a valid JSON

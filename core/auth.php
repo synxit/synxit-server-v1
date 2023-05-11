@@ -6,28 +6,38 @@ header("Content-Type: application/json");
 $data = json_decode(file_get_contents("php://input"), true);
 
 if ($data["function"] == "get_challenge") {
+    $blocked = $synxit->check_blocked($data["data"]["user"], $_SERVER["REMOTE_ADDR"]);
     $session->generate_session();
+    if ($blocked) {
+        echo json_encode(array("success" => false));
+        return;
+    }
     $challenge_data = $session->generate_challenge($data["data"]["user"]);
     echo json_encode(array("success" => true, "data" => $challenge_data));
 } else if ($data["function"] == "validate_challenge") {
     if ($session->validate_challenge($data["data"]["challenge"])) {
         $user = new \synxit\core\user($session->data["login"]["user"]);
         //check if second factor required
-        if ($user->require_2fa()) {
-            //redirects user to the two-factor login page
-            echo json_encode(array("success" => true, "data" => array("require_2FA" => true)));
+        if (!$user->is_locked()) {
+            if ($user->require_2fa()) {
+                //redirects user to the two-factor login page
+                echo json_encode(array("success" => true, "data" => array("require_2FA" => true)));
+            } else {
+                //login the user and redirects him to the home page
+                $session->login($user);
+                echo json_encode(array("success" => true, "data" => array("user" => $user->id, "privateKeyRing" => $user->get_private_key_ring())));
+            }
         } else {
-            //login the user and redirects him to the home page
-            $session->login($user);
-            echo json_encode(array("success" => true, "data" => array("user" => $user->id, "privateKeyRing" => $user->get_private_key_ring())));
+            echo json_encode(array("success" => false, "error" => array("msg" => "user blocked")));
         }
     } else {
         echo json_encode(array("success" => false));
         //reports invalid credentials to the user
-        $blocked_ips = json_decode(file_get_contents($synxit->config["paths"]["data"] . "/blocked_ips.json"), true);
-        $IP = $_SERVER['REMOTE_ADDR'];
-        $blocked_ips[$IP] += 1;
-        file_put_contents($synxit->config["paths"]["data"] . "/blocked_ips.json", json_encode($blocked_ips));
+        if (isset($session->data["login"]["user"])) {
+            $synxit->failed_auth($session->data["login"]["user"], $_SERVER["REMOTE_ADDR"]);
+        } else {
+            $synxit->failed_auth("unknown", $_SERVER["REMOTE_ADDR"]);
+        }
     }
 } else if ($data["function"] == "auth_totp") {
     $user = new \synxit\core\user($session->data["login"]["user"]);

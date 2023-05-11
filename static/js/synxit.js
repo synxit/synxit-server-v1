@@ -62,10 +62,7 @@ synxit.prototype.createList = function (a, options) {
       list_context_btn.loading = "lazy";
       list_context_btn.addEventListener("click", (e) => {
         e.preventDefault();
-        synxit(list_context_btn).addOptionMenu(
-          options.contextMenuHandler,
-          e.target
-        );
+        synxit(list_context_btn).addOptionMenu(options.contextMenuHandler, e.target);
       });
       b.appendChild(list_context_btn);
       synxit(b).addContextMenu(options.contextMenuHandler);
@@ -85,9 +82,7 @@ synxit.prototype.createList = function (a, options) {
 };
 
 synxit.prototype.createChat = function (a, options) {
-  if (
-    this.element.contains(this.element.querySelector(".synxit-chat-container"))
-  ) {
+  if (this.element.contains(this.element.querySelector(".synxit-chat-container"))) {
     var chat_element = this.element.querySelector(".synxit-chat-container");
   } else {
     var chat_element = document.createElement("div");
@@ -96,18 +91,8 @@ synxit.prototype.createChat = function (a, options) {
   a.forEach((message) => {
     var frame = document.createElement("div");
     async function d_message(message) {
-      message["envelope"]["head"]["meta"] = JSON.parse(
-        await decryptAes(
-          JSON.stringify(message["envelope"]["head"]["meta"]),
-          await importAESCryptoKey(options.key)
-        )
-      );
-      message["envelope"]["body"] = JSON.parse(
-        await decryptAes(
-          JSON.stringify(message["envelope"]["body"]),
-          await importAESCryptoKey(options.key)
-        )
-      );
+      message["envelope"]["head"]["meta"] = JSON.parse(await decryptAes(JSON.stringify(message["envelope"]["head"]["meta"]), await importAESCryptoKey(options.key)));
+      message["envelope"]["body"] = JSON.parse(await decryptAes(JSON.stringify(message["envelope"]["body"]), await importAESCryptoKey(options.key)));
       return message;
     }
     d_message(message).then((element) => {
@@ -122,8 +107,7 @@ synxit.prototype.createChat = function (a, options) {
 
           var cite_from = document.createElement("div");
           cite_from.classList.add("cite-sender");
-          cite_from.innerText =
-            element.envelope.head.meta.sender + " schrieb am " + "1. Dezember";
+          cite_from.innerText = element.envelope.head.meta.sender + " schrieb am " + "1. Dezember";
           cite_row.appendChild(cite_from);
 
           var cite_content = document.createElement("div");
@@ -140,25 +124,19 @@ synxit.prototype.createChat = function (a, options) {
         sender_row.classList.add("synxit-chat-message-sender-row");
 
         sender_user_img = document.createElement("img");
-        sender_user_img.classList.add(
-          "synxit-chat-message-sender-row-user-img"
-        );
+        sender_user_img.classList.add("synxit-chat-message-sender-row-user-img");
         sender_user_img.src = "/avatar/" + element.envelope.head.meta.sender;
         sender_user_img.loading = "lazy";
         sender_row.appendChild(sender_user_img);
 
         sender_user_name = document.createElement("div");
-        sender_user_name.classList.add(
-          "synxit-chat-message-sender-row-user-name"
-        );
+        sender_user_name.classList.add("synxit-chat-message-sender-row-user-name");
         sender_user_name.innerText = element.envelope.head.meta.sender;
         sender_row.appendChild(sender_user_name);
 
         if (element.sender == "moderator") {
           sender_user_role = document.createElement("img");
-          sender_user_role.classList.add(
-            "synxit-chat-message-sender-row-user-role"
-          );
+          sender_user_role.classList.add("synxit-chat-message-sender-row-user-role");
           sender_user_role.src = "/static/img/chat_moderator.svg";
           sender_user_role.loading = "lazy";
           sender_row.appendChild(sender_user_role);
@@ -183,8 +161,7 @@ synxit.prototype.createChat = function (a, options) {
         b = document.createElement("div");
         b.classList.add("synxit-chat-message-event");
         b.dataset.hash = element.hash;
-        b.innerText =
-          element.added_by + " hat " + element.added_user + " hinzugefügt";
+        b.innerText = element.added_by + " hat " + element.added_user + " hinzugefügt";
 
         frame.appendChild(b);
       }
@@ -197,8 +174,7 @@ synxit.prototype.createChat = function (a, options) {
 };
 
 function render_message(text) {
-  let reg_url =
-    /((?:https?|ftp):\/\/[a-zA-Z0-9][\w+\d+&@\-#\/%?=~_|!:,.;+]*)/gim;
+  let reg_url = /((?:https?|ftp):\/\/[a-zA-Z0-9][\w+\d+&@\-#\/%?=~_|!:,.;+]*)/gim;
   let reg_www = /(?<!\/)(www\.[a-zA-Z0-9][\w+\d+&@\-#\/%?=~_|!:,.;+]*)/gim;
   let reg_user = /\B@[a-z0-9_.-]+/gi;
 
@@ -210,31 +186,13 @@ function render_message(text) {
   var match_user = text.match(reg_user);
   if (match_www != null) {
     match_www.forEach((e) => {
-      text = text.replace(
-        e,
-        '<div class="tooltip"><a href="https://' +
-          e +
-          '">' +
-          e +
-          '</a><span class="tooltiptext">' +
-          e +
-          "</span></div>"
-      );
+      text = text.replace(e, '<div class="tooltip"><a href="https://' + e + '">' + e + '</a><span class="tooltiptext">' + e + "</span></div>");
     });
   }
 
   if (match_url != null) {
     match_url.forEach((e) => {
-      text = text.replace(
-        e,
-        '<div class="tooltip"><a href="https://' +
-          e +
-          '">' +
-          e +
-          '</a><span class="tooltiptext">' +
-          e +
-          "</span></div>"
-      );
+      text = text.replace(e, '<div class="tooltip"><a href="https://' + e + '">' + e + '</a><span class="tooltiptext">' + e + "</span></div>");
     });
   }
 
@@ -257,10 +215,7 @@ function render_message(text) {
   return text;
 }
 
-synxit.prototype.createModal = function (
-  a,
-  template = document.createElement("div")
-) {
+synxit.prototype.createModal = function (a, template = document.createElement("div")) {
   var modal_element = document.createElement("div");
   var modal_topBar = document.createElement("div");
   var modal_title = document.createElement("div");
@@ -300,9 +255,7 @@ synxit.prototype.createModal = function (
 
 synxit.prototype.addContextMenu = function (a = []) {
   this.element.addEventListener("contextmenu", (ev) => {
-    var removeElement = document.querySelectorAll(
-      ".synxit-context-menu.synxit-auto-create"
-    );
+    var removeElement = document.querySelectorAll(".synxit-context-menu.synxit-auto-create");
     removeElement.forEach((e) => {
       document.body.removeChild(e);
     });
@@ -354,9 +307,7 @@ synxit.prototype.addContextMenu = function (a = []) {
 };
 
 synxit.prototype.addOptionMenu = function (a = [], target_element) {
-  var removeElement = document.querySelectorAll(
-    ".synxit-context-menu.synxit-auto-create"
-  );
+  var removeElement = document.querySelectorAll(".synxit-context-menu.synxit-auto-create");
   removeElement.forEach((e) => {
     document.body.removeChild(e);
   });
@@ -462,13 +413,46 @@ function delete_file_vfsc(path_tree, path) {
   return delete_path(path_tree, x);
 }
 
-synxit.prototype.showNotification = function (
-  title,
-  type,
-  content,
-  callback,
-  timeout
-) {
+function add_file_vfsc(path_tree, path) {
+  if (path.length == 0) {
+    return path_tree;
+  }
+  function delete_path(obj, [prop, ...rest], name, id, size) {
+    if (!rest.length) {
+      obj[prop][name] = {
+        file: true,
+        id: id,
+        size: size,
+      };
+      return true;
+    } else {
+      return delete_path(obj[prop], rest, name, id, size);
+    }
+  }
+  var x = ["_content"];
+  for (let i = 0; i < path.length - 1; i++) {
+    x.push(path[i]);
+    x.push("_content");
+  }
+  x.push(path[path.length - 1]);
+  return delete_path(path_tree, x);
+}
+
+function synxitFileAppCreateMenu() {
+  if (document.querySelector("#synxit-file-app-create-menu").style.display == "block") {
+    synxit("#synxit-file-app-create-menu").setStyle("display", "none");
+  } else {
+    synxit("#synxit-file-app-create-menu").setStyle("display", "block");
+  }
+}
+
+function hideFileAppMenu(e) {
+  if (!e.target.matches("#synxit-file-app-create-menu-btn") && !document.querySelector("#synxit-file-app-create-menu").contains(e.target)) {
+    synxit("#synxit-file-app-create-menu").setStyle("display", "none");
+  }
+}
+
+synxit.prototype.showNotification = function (title, type, content, callback, timeout) {
   function native(t, msg, icon = "/static/img/icon.svg") {
     if (!("Notification" in window)) {
       alert("This browser does not support desktop notification");
@@ -666,58 +650,37 @@ if (window.location.pathname === "/") {
       _SessionData = session_data["data"];
     }
     window.addEventListener("click", (e) => {
-      if (
-        !e.target.matches("#header-user-avatar") &&
-        !document.querySelector("#synxit-header-menu").contains(e.target)
-      ) {
+      if (!e.target.matches("#header-user-avatar") && !document.querySelector("#synxit-header-menu").contains(e.target)) {
         synxit("#synxit-header-menu").setStyle("display", "none");
       }
     });
-    document
-      .querySelector("#header-user-avatar")
-      .addEventListener("click", (e) => {
-        if (
-          document.querySelector("#synxit-header-menu").style.display == "block"
-        ) {
-          synxit("#synxit-header-menu").setStyle("display", "none");
-        } else {
-          synxit("#synxit-header-menu").setStyle("display", "block");
-        }
-      });
-    document
-      .querySelector("#header-menu-status-btn")
-      .addEventListener("click", (e) => {
-        synxit(true).createModal(
-          "Status Setzen",
-          document.getElementById("synxit-set-status-template")
-        );
+    document.querySelector("#header-user-avatar").addEventListener("click", (e) => {
+      if (document.querySelector("#synxit-header-menu").style.display == "block") {
         synxit("#synxit-header-menu").setStyle("display", "none");
-      });
-    document
-      .querySelector("#header-menu-settings-btn")
-      .addEventListener("click", (e) => {
-        show_settings();
-        synxit("#synxit-header-menu").setStyle("display", "none");
-      });
+      } else {
+        synxit("#synxit-header-menu").setStyle("display", "block");
+      }
+    });
+    document.querySelector("#header-menu-status-btn").addEventListener("click", (e) => {
+      synxit(true).createModal("Status Setzen", document.getElementById("synxit-set-status-template"));
+      synxit("#synxit-header-menu").setStyle("display", "none");
+    });
+    document.querySelector("#header-menu-settings-btn").addEventListener("click", (e) => {
+      show_settings();
+      synxit("#synxit-header-menu").setStyle("display", "none");
+    });
     document.querySelector("#header-search").addEventListener("click", (e) => {
-      if (
-        document.querySelector("#synxit-search-menu").style.display == "block"
-      ) {
+      if (document.querySelector("#synxit-search-menu").style.display == "block") {
         synxit("#synxit-search-menu").setStyle("display", "none");
       } else {
         synxit("#synxit-search-menu").setStyle("display", "block");
       }
     });
-    document
-      .querySelector("#synxit-menu-logout")
-      .addEventListener("click", (e) => {
-        window.location.href = "/?logout";
-      });
+    document.querySelector("#synxit-menu-logout").addEventListener("click", (e) => {
+      window.location.href = "/?logout";
+    });
     window.addEventListener("click", (e) => {
-      if (
-        !e.target.matches("#header-search") &&
-        !document.querySelector("#synxit-search-menu").contains(e.target)
-      ) {
+      if (!e.target.matches("#header-search") && !document.querySelector("#synxit-search-menu").contains(e.target)) {
         synxit("#synxit-search-menu").setStyle("display", "none");
       }
     });
@@ -728,8 +691,7 @@ if (window.location.pathname === "/") {
         "keypress",
         function (evt) {
           if (evt.key === " ") {
-            document.getElementById(x.htmlFor).checked =
-              !document.getElementById(x.htmlFor).checked;
+            document.getElementById(x.htmlFor).checked = !document.getElementById(x.htmlFor).checked;
           }
         },
         false
@@ -742,10 +704,7 @@ if (window.location.pathname === "/") {
 }
 
 function show_settings() {
-  synxit(true).createModal(
-    "Einstellungen",
-    document.getElementById("synxit-settings-template")
-  );
+  synxit(true).createModal("Einstellungen", document.getElementById("synxit-settings-template"));
 }
 
 const encode = (data) => {
@@ -787,9 +746,7 @@ function hex2buf(hex) {
 }
 
 function buf2hex(buffer) {
-  return [...new Uint8Array(buffer)]
-    .map((x) => x.toString(16).padStart(2, "0"))
-    .join("");
+  return [...new Uint8Array(buffer)].map((x) => x.toString(16).padStart(2, "0")).join("");
 }
 
 const generateIv = () => {
@@ -797,13 +754,7 @@ const generateIv = () => {
 };
 
 async function generateKeyMaterial(password) {
-  return await window.crypto.subtle.importKey(
-    "raw",
-    encode(password),
-    "PBKDF2",
-    false,
-    ["deriveBits", "deriveKey"]
-  );
+  return await window.crypto.subtle.importKey("raw", encode(password), "PBKDF2", false, ["deriveBits", "deriveKey"]);
 }
 
 async function exportPBKDF2(plaintext, password) {
@@ -861,23 +812,11 @@ async function importPBKDF2(encrypted, password) {
 }
 
 async function generateKeyMaterial(password) {
-  return await window.crypto.subtle.importKey(
-    "raw",
-    encode(password),
-    "PBKDF2",
-    false,
-    ["deriveBits", "deriveKey"]
-  );
+  return await window.crypto.subtle.importKey("raw", encode(password), "PBKDF2", false, ["deriveBits", "deriveKey"]);
 }
 
 async function importAESCryptoKey(x) {
-  return await window.crypto.subtle.importKey(
-    "raw",
-    hex2buf(x),
-    "AES-GCM",
-    false,
-    ["encrypt", "decrypt"]
-  );
+  return await window.crypto.subtle.importKey("raw", hex2buf(x), "AES-GCM", false, ["encrypt", "decrypt"]);
 }
 
 function random_key() {
@@ -1019,7 +958,6 @@ async function get_file_data_chunk(file, chunk) {
   });
   return await makeRequest(url, data);
 }
-
 function makeRequest(url, data) {
   return new Promise(function (resolve, reject) {
     let xhr = new XMLHttpRequest();
@@ -1044,6 +982,141 @@ function makeRequest(url, data) {
   });
 }
 
+async function update_file_list(currentpath) {
+  var path = currentpath.split("/");
+  path.shift();
+  if (currentpath.endsWith("/")) {
+    path.pop();
+  }
+  // get current file list
+  var current_file_list = list_file_vfsc((await getVFSC())["data"], path);
+
+  if (!current_file_list.file) {
+    if (!currentpath.endsWith("/")) {
+      window.location.hash = window.location.hash + "/";
+    }
+    current_file_list = current_file_list["_content"];
+    var flist = [];
+    const array_keys = Object.keys(current_file_list);
+
+    for (let i = 0; i < array_keys.length; i++) {
+      const element = current_file_list[array_keys[i]];
+      if (element["file"]) {
+        var icon = "/static/img/file.svg";
+      } else {
+        var icon = "/static/img/folder.svg";
+      }
+      flist.push({
+        text: array_keys[i],
+        icon: icon,
+        click: () => {
+          if (element["file"]) {
+            var link = "#/files" + currentpath + array_keys[i];
+          } else {
+            var link = "#/files" + currentpath + array_keys[i] + "/";
+          }
+          window.location.hash = link;
+        },
+      });
+    }
+
+    //Right Click Menu Options
+    var options = {
+      icon: true,
+      contextMenu: true,
+      contextMenuHandler: [
+        {
+          text: "Löschen", //Delete
+          click: (e) => {
+            console.log(e);
+          },
+        },
+        {
+          text: "Kopieren", //Copy
+          click: (e) => {
+            console.log(e);
+          },
+        },
+        {
+          text: "Details", //Details
+          click: (e) => {
+            console.log(currentpath + e.innerText);
+          },
+        },
+      ],
+    };
+
+    synxit("#synxit-file-app-main-list").createList(flist, options);
+
+    var parent_folder_path = currentpath;
+  } else {
+    // Code for File Top Bar
+    var parent_folder_path = currentpath.split("/");
+    parent_folder_path.pop();
+    parent_folder_path = parent_folder_path.join("/");
+
+    load_file_vfsc(current_file_list["id"], "26cc700396b6260a6024450b765c0c6c10efb9c7f3b049e60b5f0cfc7bb42754", current_file_list["size"]);
+  }
+  update_file_top_bar(parent_folder_path);
+}
+
+async function getVFSC() {
+  var data = JSON.stringify({
+    function: "get_vfsc",
+  });
+  return await makeRequest("/api/files", data);
+}
+
+async function setVFSC(vfsc) {
+  var data = JSON.stringify({
+    function: "update_vfsc",
+    data: {
+      vfsc: vfsc,
+    },
+  });
+  return await makeRequest("/api/files", data);
+}
+
+async function load_file_vfsc(file, key, size) {
+  const aesKey = await importAESCryptoKey(key);
+  var x = [];
+  for (let i = 0; i < size; i++) {
+    var chunk = await get_file_data_chunk(file, i);
+    if (chunk.success) {
+      if (i == 0) {
+        synxit("#synxit-file-app-main-list").showLoader();
+      }
+      for (let k = 0; k < chunk["data"].length; k++) {
+        x.push(chunk["data"][k]);
+      }
+    } else {
+      telemetry("server", "error", "file chunk not found, abort file chunk loading [file: " + file + ", chunk_id: " + i + "] ");
+      return false;
+    }
+  }
+  telemetry("client", "success", "Downloaded all chunks successfully");
+
+  var fileURI = "";
+  var fileType = "";
+  decryptFileChunks(x, aesKey, (c, p, f) => {
+    fileURI += c;
+    if (p === 0) {
+      fileType = c;
+    }
+    if (p + 1 === f) {
+      if (fileType.startsWith("data:video/")) {
+        document.getElementById("synxit-file-app-main-list").innerHTML =
+          '<video style="width: calc(100% - 40px); height: calc(100% - 40px); padding: 15px 20px; object-fit: contain" controls id="file-view-element"></video>';
+        document.getElementById("file-view-element").src = fileURI;
+      } else if (fileType.startsWith("data:image/")) {
+        document.getElementById("synxit-file-app-main-list").innerHTML =
+          '<img style="width: calc(100% - 40px); height: calc(100% - 40px); padding: 15px 20px; object-fit: contain" id="file-view-element" />';
+        document.getElementById("file-view-element").src = fileURI;
+      }
+      telemetry("client", "success", "All Chunks decrypted");
+    }
+  });
+}
 function time_ago(time) {
   switch (typeof time) {
     case "number":
@@ -1091,8 +1164,7 @@ function time_ago(time) {
   while ((format = time_formats[i++]))
     if (seconds < format[0]) {
       if (typeof format[2] == "string") return format[list_choice];
-      else
-        return Math.floor(seconds / format[2]) + " " + format[1] + " " + token;
+      else return Math.floor(seconds / format[2]) + " " + format[1] + " " + token;
     }
   return time;
 }
@@ -1104,35 +1176,18 @@ function telemetry(from, type, message) {
     f = "CLIENT";
   }
   if (type == "success") {
-    console.log(
-      "%c[" + f + "]%c[SUCCESS]%c " + message,
-      "color: #4488FF;  font-weight: bold;",
-      "color: #44FF44;  font-weight: bold;",
-      "color: unset"
-    );
+    console.log("%c[" + f + "]%c[SUCCESS]%c " + message, "color: #4488FF;  font-weight: bold;", "color: #44FF44;  font-weight: bold;", "color: unset");
   } else if (type == "error") {
-    console.log(
-      "%c[" + f + "]%c[ ERROR ]%c " + message,
-      "color: #4488FF;  font-weight: bold;",
-      "color: #FF0000;  font-weight: bold;",
-      "color: unset"
-    );
+    console.log("%c[" + f + "]%c[ ERROR ]%c " + message, "color: #4488FF;  font-weight: bold;", "color: #FF0000;  font-weight: bold;", "color: unset");
   } else if (type == "debug") {
-    console.log(
-      "%c[" + f + "]%c[ DEBUG ]%c " + message,
-      "color: #4488FF;  font-weight: bold;",
-      "color: #888;  font-weight: bold;",
-      "color: unset"
-    );
+    console.log("%c[" + f + "]%c[ DEBUG ]%c " + message, "color: #4488FF;  font-weight: bold;", "color: #888;  font-weight: bold;", "color: unset");
   }
 }
 
 window.addEventListener("keydown", function (e) {
   if (e.code === "KeyF" && e.ctrlKey) {
     e.preventDefault();
-    if (
-      document.querySelector("#synxit-search-menu").style.display == "block"
-    ) {
+    if (document.querySelector("#synxit-search-menu").style.display == "block") {
       synxit("#synxit-search-menu").setStyle("display", "none");
     } else {
       synxit("#synxit-search-menu").setStyle("display", "block");
@@ -1140,9 +1195,7 @@ window.addEventListener("keydown", function (e) {
     }
   } else if (e.code === "KeyM" && e.ctrlKey) {
     e.preventDefault();
-    if (
-      document.querySelector("#synxit-header-menu").style.display == "block"
-    ) {
+    if (document.querySelector("#synxit-header-menu").style.display == "block") {
       synxit("#synxit-header-menu").setStyle("display", "none");
     } else {
       synxit("#synxit-header-menu").setStyle("display", "block");
@@ -1155,8 +1208,6 @@ async function sha512(data) {
   const dataUint8 = new TextEncoder().encode(data);
   const hashBuffer = await crypto.subtle.digest("SHA-512", dataUint8);
   const hashArray = Array.from(new Uint8Array(hashBuffer));
-  const hashHex = hashArray
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
+  const hashHex = hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
   return hashHex;
 }
