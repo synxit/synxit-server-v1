@@ -417,7 +417,7 @@ function add_file_vfsc(path_tree, path) {
   if (path.length == 0) {
     return path_tree;
   }
-  function delete_path(obj, [prop, ...rest], name, id, size) {
+  function add_path(obj, [prop, ...rest], name, id, size) {
     if (!rest.length) {
       obj[prop][name] = {
         file: true,
@@ -426,7 +426,7 @@ function add_file_vfsc(path_tree, path) {
       };
       return true;
     } else {
-      return delete_path(obj[prop], rest, name, id, size);
+      return add_path(obj[prop], rest, name, id, size);
     }
   }
   var x = ["_content"];
@@ -435,7 +435,27 @@ function add_file_vfsc(path_tree, path) {
     x.push("_content");
   }
   x.push(path[path.length - 1]);
-  return delete_path(path_tree, x);
+  return add_path(path_tree, x);
+}
+
+function get_file_vfsc(path_tree, path) {
+  if (path.length == 0) {
+    return path_tree;
+  }
+  function get_path(obj, [prop, ...rest]) {
+    if (!rest.length) {
+      return obj[prop];
+    } else {
+      return get_path(obj[prop], rest);
+    }
+  }
+  var x = ["_content"];
+  for (let i = 0; i < path.length - 1; i++) {
+    x.push(path[i]);
+    x.push("_content");
+  }
+  x.push(path[path.length - 1]);
+  return get_path(path_tree, x);
 }
 
 function synxitFileAppCreateMenu() {
