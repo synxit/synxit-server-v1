@@ -1,4 +1,5 @@
 export function telemetry(from, type, message) {
+  var f = "";
   if (from == "server") {
     f = "SERVER";
   } else {
