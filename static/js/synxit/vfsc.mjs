@@ -9,8 +9,6 @@ import { makeRequest } from "./utils.mjs";
 export async function vfscDeleteFile(path, vfscParam = undefined) {
   var vfsc = await getVFSC(vfscParam);
   const pathArray = path2array(path);
-
-  delete_file_vfsc(vfsc, pathArray);
   await delete_file(getFile(vfsc, pathArray)["id"]);
   return (await setVFSC(vfsc))["success"];
 }
@@ -67,6 +65,54 @@ export async function vfscListContent(path, vfscParam = undefined) {
   return returnArray;
 }
 
+/**
+ * Create a file in the vfsc
+ * @param {string} path path to the parent folder
+ * @param {string} file file name
+ * @param {string} id file id
+ * @param {number} chunks number of chunks
+ * @param {Object} [vfscParam] vfsc object
+ * @returns {boolean}
+ */
+export async function vfscCreateFile(path, file, id, chunks, vfscParam) {
+  var vfsc = await getVFSC(vfscParam);
+  if (path != "/") {
+    if (path.endsWith("/")) {
+      path = path.slice(0, -1);
+    }
+    const pathArray = path2array(path);
+    function get_path(obj, [prop, ...rest]) {
+      if (!rest.length) {
+        obj[prop] = {
+          _content: {
+            ...obj[prop]["_content"],
+            [file]: {
+              id: id,
+              size: chunks,
+              file: true,
+            },
+          },
+          file: false,
+        };
+        return true;
+      } else {
+        return get_path(obj[prop], rest);
+      }
+    }
+    get_path(vfsc, pathArray);
+  } else {
+    vfsc["_content"] = {
+      [file]: {
+        id: id,
+        size: chunks,
+        file: true,
+      },
+    };
+  }
+  await setVFSC(vfsc);
+  console.log(vfsc);
+  return true;
+}
 /**
  * Create a folder in the vfsc
  * @param {string} path path to the parent folder

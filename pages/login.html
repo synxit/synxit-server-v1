@@ -17,7 +17,7 @@
                 <div class="synxit-login-box">
                     <div class="synxit-login-heading"><b>{__synxit_translate_auth_heading}</b>
                     </div>
-                    <form onSubmit="login();return false;" action="">
+                    <form action="">
                         <div style="margin-top: 20px;">
                             <div><input autocomplete="username" class="synxit-login-input" placeholder="{__synxit_translate_username}" id="synxit-login-user-value">
                             </div>
@@ -145,7 +145,18 @@
 <script type="text/javascript" src="/static/js/synxit.js"></script>
 <script type="text/javascript" src="/static/js/qrcode.js"></script>
 
-<script>
+<script type="module">
+    import {
+        telemetry
+    } from "/static/js/synxit/telemetry.mjs";
+
+    import {
+        sha512,
+        importPBKDF2
+    } from "/static/js/synxit/crypto.mjs";
+
+
+
     document.getElementById("qrcode").append(QRCode({
         msg: 'e3b98a4da31a127d4bde6e43033f66ba274cab0eb7eb1c70ec41402bf6273dd8e3b98a4da31a127d4bde6e43033f66ba274cab0eb7eb1c70ec41402bf6273dd8',
         pad: 2,
@@ -178,12 +189,12 @@
         e.style.display = "none";
     }
 
-    synxit_login_main = document.getElementById("synxit-login-main");
-    synxit_login_webauthn = document.getElementById("synxit-login-webauthn");
-    synxit_login_pw_reset = document.getElementById("synxit-login-pw-reset");
-    synxit_login_require_2FA = document.getElementById("synxit-login-require-2FA");
+    const synxit_login_main = document.getElementById("synxit-login-main");
+    const synxit_login_webauthn = document.getElementById("synxit-login-webauthn");
+    const synxit_login_pw_reset = document.getElementById("synxit-login-pw-reset");
+    const synxit_login_require_2FA = document.getElementById("synxit-login-require-2FA");
 
-    synxit_login_totp = document.getElementById("synxit-login-totp");
+    const synxit_login_totp = document.getElementById("synxit-login-totp");
 
     function load() {
         hide(synxit_login_main)
@@ -219,6 +230,10 @@
         get_challenge(document.getElementById("synxit-login-user-value").value, document.getElementById("synxit-login-password-value").value);
 
     }
+    document.querySelector("form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        login();
+    });
 
     function validate_challenge(hash, user, callback = challenge_result) {
         let xhr = new XMLHttpRequest();
