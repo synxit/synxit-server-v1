@@ -74,32 +74,41 @@ export async function vfscListContent(path, vfscParam = undefined) {
  * @param {Object} [vfscParam] vfsc object
  */
 export async function vfscCreateFolder(path, folder, vfscParam) {
-  const vfsc = await getVFSC(vfscParam);
-  if (path.endsWith("/")) {
-    path = path.slice(0, -1);
-  }
-  const pathArray = path2array(path);
-  console.log(pathArray);
-
-  function get_path(obj, [prop, ...rest]) {
-    if (!rest.length) {
-      obj[prop] = {
-        _content: {
-          ...obj[prop]["_content"],
-          [folder]: {
-            _content: {},
-            file: false,
-          },
-        },
-        file: false,
-      };
-      return true;
-    } else {
-      return get_path(obj[prop], rest);
+  var vfsc = await getVFSC(vfscParam);
+  if (path != "/") {
+    if (path.endsWith("/")) {
+      path = path.slice(0, -1);
     }
+    const pathArray = path2array(path);
+    function get_path(obj, [prop, ...rest]) {
+      if (!rest.length) {
+        obj[prop] = {
+          _content: {
+            ...obj[prop]["_content"],
+            [folder]: {
+              _content: {},
+              file: false,
+            },
+          },
+          file: false,
+        };
+        return true;
+      } else {
+        return get_path(obj[prop], rest);
+      }
+    }
+    get_path(vfsc, pathArray);
+  } else {
+    vfsc["_content"] = {
+      [folder]: {
+        _content: {},
+        file: false,
+      },
+    };
   }
-  get_path(vfsc, pathArray);
   await setVFSC(vfsc);
+  console.log(vfsc);
+  return true;
 }
 
 /**
