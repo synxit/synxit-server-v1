@@ -1,12 +1,12 @@
 import { makeRequest } from "./utils.mjs";
 
 /**
- * Delte a file from the vfsc and the server
+ * Delete a file from the vfsc and the server
  * @param {string} path
  * @param {Object} [vfscParam]
  * @returns {boolean}
  */
-export async function vfscDelteFile(path, vfscParam = undefined) {
+export async function vfscDeleteFile(path, vfscParam = undefined) {
   var vfsc = await getVFSC(vfscParam);
   const pathArray = path2array(path);
 
@@ -65,6 +65,41 @@ export async function vfscListContent(path, vfscParam = undefined) {
     });
   }
   return returnArray;
+}
+
+/**
+ * Create a folder in the vfsc
+ * @param {string} path path to the parent folder
+ * @param {string} folder folder name
+ * @param {Object} [vfscParam] vfsc object
+ */
+export async function vfscCreateFolder(path, folder, vfscParam) {
+  const vfsc = await getVFSC(vfscParam);
+  if (path.endsWith("/")) {
+    path = path.slice(0, -1);
+  }
+  const pathArray = path2array(path);
+  console.log(pathArray);
+
+  function get_path(obj, [prop, ...rest]) {
+    if (!rest.length) {
+      obj[prop] = {
+        _content: {
+          ...obj[prop]["_content"],
+          [folder]: {
+            _content: {},
+            file: false,
+          },
+        },
+        file: false,
+      };
+      return true;
+    } else {
+      return get_path(obj[prop], rest);
+    }
+  }
+  get_path(vfsc, pathArray);
+  await setVFSC(vfsc);
 }
 
 /**
