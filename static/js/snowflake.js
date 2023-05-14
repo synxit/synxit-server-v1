@@ -171,9 +171,7 @@ class Broker {
             }
           }
           default:
-            log(
-              "Broker ERROR: Unexpected " + xhr.status + " - " + xhr.statusText
-            );
+            log("Broker ERROR: Unexpected " + xhr.status + " - " + xhr.statusText);
             snowflake.ui.setStatus(" failure. Please refresh.");
             return reject(Broker.MESSAGE.UNEXPECTED);
         }
@@ -212,9 +210,7 @@ class Broker {
           dbg(xhr.responseText);
           break;
         default:
-          dbg(
-            "Broker ERROR: Unexpected " + xhr.status + " - " + xhr.statusText
-          );
+          dbg("Broker ERROR: Unexpected " + xhr.status + " - " + xhr.statusText);
           snowflake.ui.setStatus(" failure. Please refresh.");
           break;
       }
@@ -319,8 +315,7 @@ Config.prototype.pcConfig = {
 
 Config.PROBEURL = "https://snowflake-broker.freehaven.net:8443/probe";
 
-Config.prototype.allowedRelayPattern =
-  "snowflake.torproject.net"; /* global snowflake, log, dbg, Util, Parse, WS */
+Config.prototype.allowedRelayPattern = "snowflake.torproject.net"; /* global snowflake, log, dbg, Util, Parse, WS */
 
 /**
 Represents a single:
@@ -441,10 +436,7 @@ class ProxyPair {
     if (peer_ip != null) {
       params.push(["client_ip", peer_ip]);
     }
-    const relay = (this.relay =
-      this.relayURL === undefined
-        ? WS.makeWebsocket(this.relayAddr, params)
-        : WS.makeWebsocketFromURL(this.relayURL, params));
+    const relay = (this.relay = this.relayURL === undefined ? WS.makeWebsocket(this.relayAddr, params) : WS.makeWebsocketFromURL(this.relayURL, params));
     this.relay.label = "websocket-relay";
     this.relay.onopen = () => {
       clearTimeout(this.connectToRelayTimeoutId);
@@ -531,22 +523,14 @@ class ProxyPair {
     const checkChunks = () => {
       busy = false;
       // WebRTC --> websocket
-      if (
-        this.relayIsReady() &&
-        this.relay.bufferedAmount < this.MAX_BUFFER &&
-        this.c2rSchedule.length > 0
-      ) {
+      if (this.relayIsReady() && this.relay.bufferedAmount < this.MAX_BUFFER && this.c2rSchedule.length > 0) {
         const chunk = this.c2rSchedule.shift();
         this.rateLimit.update(chunk.byteLength);
         this.relay.send(chunk);
         busy = true;
       }
       // websocket --> WebRTC
-      if (
-        this.webrtcIsReady() &&
-        this.client.bufferedAmount < this.MAX_BUFFER &&
-        this.r2cSchedule.length > 0
-      ) {
+      if (this.webrtcIsReady() && this.client.bufferedAmount < this.MAX_BUFFER && this.r2cSchedule.length > 0) {
         const chunk = this.r2cSchedule.shift();
         this.rateLimit.update(chunk.byteLength);
         this.client.send(chunk);
@@ -556,16 +540,8 @@ class ProxyPair {
     while (busy && !this.rateLimit.isLimited()) {
       checkChunks();
     }
-    if (
-      this.r2cSchedule.length > 0 ||
-      this.c2rSchedule.length > 0 ||
-      (this.relayIsReady() && this.relay.bufferedAmount > 0) ||
-      (this.webrtcIsReady() && this.client.bufferedAmount > 0)
-    ) {
-      this.flush_timeout_id = setTimeout(
-        this.flush,
-        this.rateLimit.when() * 1000
-      );
+    if (this.r2cSchedule.length > 0 || this.c2rSchedule.length > 0 || (this.relayIsReady() && this.relay.bufferedAmount > 0) || (this.webrtcIsReady() && this.client.bufferedAmount > 0)) {
+      this.flush_timeout_id = setTimeout(this.flush, this.rateLimit.when() * 1000);
     }
   }
 
@@ -640,10 +616,7 @@ class Snowflake {
     if (undefined === this.config.rateLimitBytes) {
       this.rateLimit = new DummyRateLimit();
     } else {
-      this.rateLimit = new BucketRateLimit(
-        this.config.rateLimitBytes * this.config.rateLimitHistory,
-        this.config.rateLimitHistory
-      );
+      this.rateLimit = new BucketRateLimit(this.config.rateLimitBytes * this.config.rateLimitHistory, this.config.rateLimitHistory);
     }
     this.retries = 0;
   }
@@ -705,10 +678,7 @@ class Snowflake {
             log("proxypair datachannel timed out waiting for open");
             pair.close();
             // increase poll interval
-            this.pollInterval = Math.min(
-              this.pollInterval + this.config.pollAdjustment,
-              this.config.slowestBrokerPollInterval
-            );
+            this.pollInterval = Math.min(this.pollInterval + this.config.pollAdjustment, this.config.slowestBrokerPollInterval);
             if (clientNAT == "restricted") {
               this.natFailures++;
             }
@@ -722,10 +692,7 @@ class Snowflake {
             this.broker.setNATType(this.ui.natType);
           } else {
             // decrease poll interval
-            this.pollInterval = Math.max(
-              this.pollInterval - this.config.pollAdjustment,
-              this.config.defaultBrokerPollInterval
-            );
+            this.pollInterval = Math.max(this.pollInterval - this.config.pollAdjustment, this.config.defaultBrokerPollInterval);
             this.natFailures = 0;
           }
         }, this.config.datachannelTimeout);
@@ -755,9 +722,7 @@ class Snowflake {
           log("incorrect relay url protocol");
           return false;
         }
-        if (
-          !this.checkRelayPattern(this.config.allowedRelayPattern, hostname)
-        ) {
+        if (!this.checkRelayPattern(this.config.allowedRelayPattern, hostname)) {
           log("relay url hostname does not match allowed pattern");
           return false;
         }
@@ -994,9 +959,7 @@ class Util {
             return fulfill(response.Answer); // Should contain offer.
           }
           default:
-            console.log(
-              "Probe ERROR: Unexpected " + xhr.status + " - " + xhr.statusText
-            );
+            console.log("Probe ERROR: Unexpected " + xhr.status + " - " + xhr.statusText);
             return reject("Failed to get answer from probe service");
         }
       };
@@ -1004,9 +967,7 @@ class Util {
       try {
         xhr.open("POST", Config.PROBEURL);
       } catch (error) {
-        console.log(
-          "Signaling Server: exception while connecting: " + error.message
-        );
+        console.log("Signaling Server: exception while connecting: " + error.message);
         return reject("unable to connect to signaling server");
       }
       xhr.send(JSON.stringify(data));
@@ -1143,11 +1104,7 @@ class Parse {
       // Unspecified address
       const unspecified = /^(?:0*:)*?:?0*$/m;
       // Local IPv6 addresses are defined in https://tools.ietf.org/html/rfc4193
-      return !(
-        loopback.exec(ip) != null ||
-        unspecified.exec(ip) != null ||
-        (parseInt(ip6[0], 16) & 0xfe00) == 0xfc00
-      );
+      return !(loopback.exec(ip) != null || unspecified.exec(ip) != null || (parseInt(ip6[0], 16) & 0xfe00) == 0xfc00);
     }
 
     // Local IPv4 addresses are defined in https://tools.ietf.org/html/rfc1918
@@ -1359,9 +1316,7 @@ WS.DEFAULT_PORTS = {
 WebRTC shims for multiple browsers.
 */
 
-if (
-  typeof module !== "undefined" && module !== null ? module.exports : undefined
-) {
+if (typeof module !== "undefined" && module !== null ? module.exports : undefined) {
   window = {};
   document = {
     getElementById: function () {
@@ -1579,11 +1534,7 @@ var /** @type {boolean} */
 
     config = new Config("badge");
     if ("off" !== query.get("ratelimit")) {
-      config.rateLimitBytes = Params.getByteCount(
-        query,
-        "ratelimit",
-        config.rateLimitBytes
-      );
+      config.rateLimitBytes = Params.getByteCount(query, "ratelimit", config.rateLimitBytes);
     }
     broker = new Broker(config);
     snowflake = new Snowflake(config, ui, broker);
