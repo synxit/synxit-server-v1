@@ -83,16 +83,13 @@ export async function vfscCreateFile(path, file, id, chunks, vfscParam) {
     const pathArray = path2array(path);
     function get_path(obj, [prop, ...rest]) {
       if (!rest.length) {
-        obj[prop] = {
-          _content: {
-            ...obj[prop]["_content"],
-            [file]: {
-              id: id,
-              size: chunks,
-              file: true,
-            },
-          },
-          file: false,
+        if (obj[prop]["_content"].length == 0) {
+          obj[prop]["_content"] = {};
+        }
+        obj[prop]["_content"][file] = {
+          id: id,
+          size: chunks,
+          file: true,
         };
         return true;
       } else {
@@ -101,16 +98,17 @@ export async function vfscCreateFile(path, file, id, chunks, vfscParam) {
     }
     get_path(vfsc, pathArray);
   } else {
-    vfsc["_content"] = {
-      [file]: {
-        id: id,
-        size: chunks,
-        file: true,
-      },
+    if (vfsc["_content"].length == 0) {
+      vfsc["_content"] = {};
+    }
+    vfsc["_content"][file] = {
+      id: id,
+      size: chunks,
+      file: true,
     };
   }
-  await setVFSC(vfsc);
   console.log(vfsc);
+  await setVFSC(vfsc);
   return true;
 }
 /**
@@ -128,15 +126,12 @@ export async function vfscCreateFolder(path, folder, vfscParam) {
     const pathArray = path2array(path);
     function get_path(obj, [prop, ...rest]) {
       if (!rest.length) {
-        obj[prop] = {
-          _content: {
-            ...obj[prop]["_content"],
-            [folder]: {
-              _content: {},
-              file: false,
-            },
-          },
+        if (obj[prop]["_content"].length == 0) {
+          obj[prop]["_content"] = {};
+        }
+        obj[prop]["_content"][folder] = {
           file: false,
+          _content: {},
         };
         return true;
       } else {
@@ -145,16 +140,16 @@ export async function vfscCreateFolder(path, folder, vfscParam) {
     }
     get_path(vfsc, pathArray);
   } else {
-    vfsc["_content"] = {
-      [folder]: {
-        _content: {},
-        file: false,
-      },
+    if (vfsc["_content"].length == 0) {
+      vfsc["_content"] = {};
+    }
+    vfsc["_content"][folder] = {
+      file: false,
+      _content: {},
     };
   }
   await setVFSC(vfsc);
   console.log(vfsc);
-  return true;
 }
 
 /**

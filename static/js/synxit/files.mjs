@@ -2,6 +2,7 @@ import { vfscListContent, vfscGetFile, vfscCreateFolder, vfscCreateFile } from "
 import { createFileList } from "./ui.mjs";
 import { encryptAes, decryptAes, importAESCryptoKey } from "./crypto.mjs";
 import { makeRequest } from "./utils.mjs";
+import { telemetry } from "./telemetry.mjs";
 
 export function init() {
   function synxitFileAppCreateMenu() {
@@ -38,6 +39,7 @@ export function init() {
       await delete_file(file_id);
       var c = [];
       var k = 0;
+      document.getElementById("synxit-file-app-create-menu").style.display = "none";
       for (let i = 0; i < x.length; i++) {
         c.push(x[i]);
         if (c.length == 100) {
@@ -51,7 +53,8 @@ export function init() {
         c = [];
         k++;
       }
-      vfscCreateFile(window.location.hash.split("#/files")[1], e.target.files[0].name, file_id, k);
+      await vfscCreateFile(window.location.hash.split("#/files")[1], e.target.files[0].name, file_id, k);
+      update_file_list(window.location.hash.split("#/files")[1]);
     })
   );
 }
@@ -60,12 +63,11 @@ export async function main(hash) {
   const currentPath = hash.split("#/files")[1];
   if (currentPath.endsWith("/")) {
     update_file_list(currentPath);
-    update_file_top_bar(currentPath);
   } else {
-    console.log(await vfscGetFile(decodeURIComponent(currentPath)));
+    const vfscFileInfo = await vfscGetFile(decodeURIComponent(currentPath));
+    load_file_vfsc(vfscFileInfo["id"], "26cc700396b6260a6024450b765c0c6c10efb9c7f3b049e60b5f0cfc7bb42754", vfscFileInfo["size"]);
     const parentPath = removeFileFromPath(currentPath);
     update_file_list(parentPath);
-    update_file_top_bar(parentPath);
   }
 }
 
@@ -119,6 +121,7 @@ async function update_file_list(currentpath) {
   } else {
     createFileList(document.getElementById("synxit-file-app-main-list"), flist, options);
   }
+  update_file_top_bar(currentpath);
 }
 
 function update_file_top_bar(path) {
@@ -226,7 +229,7 @@ async function load_file_vfsc(file, key, size) {
     var chunk = await get_file_data_chunk(file, i);
     if (chunk.success) {
       if (i == 0) {
-        select("#synxit-file-app-main-list").showLoader();
+        // select("#synxit-file-app-main-list").showLoader();
       }
       for (let k = 0; k < chunk["data"].length; k++) {
         x.push(chunk["data"][k]);
