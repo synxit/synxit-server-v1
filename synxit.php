@@ -640,7 +640,7 @@ class session
     }
     use \synxit\utils\core;
 
-    public array $data;
+    public array $data = [];
     private string $id;
     public readonly bool $access;
 

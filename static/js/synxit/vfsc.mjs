@@ -1,5 +1,5 @@
 import { makeRequest } from "./utils.mjs";
-
+import { config } from "../../config.js";
 /**
  * Delete a file from the vfsc and the server
  * @param {string} path
@@ -192,8 +192,9 @@ async function getVFSC(vfscParam = undefined) {
   } else {
     var data = JSON.stringify({
       function: "get_vfsc",
+      session: localStorage.getItem("session"),
     });
-    return (await makeRequest("/api/files", data))["data"];
+    return (await makeRequest(config["api"] + "api/files", data))["data"];
   }
 }
 
@@ -205,11 +206,12 @@ async function getVFSC(vfscParam = undefined) {
 async function setVFSC(vfsc) {
   var data = JSON.stringify({
     function: "update_vfsc",
+    session: localStorage.getItem("session"),
     data: {
       vfsc: vfsc,
     },
   });
-  return await makeRequest("/api/files", data);
+  return await makeRequest(config["api"] + "api/files", data);
 }
 
 /**
@@ -237,9 +239,10 @@ function path2array(path) {
  * @returns
  */
 async function delete_file(file) {
-  let url = "/api/files";
+  let url = config["api"] + "api/files";
   var data = JSON.stringify({
     function: "delete_file",
+    session: localStorage.getItem("session"),
     data: {
       file: file,
     },

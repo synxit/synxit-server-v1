@@ -3,6 +3,8 @@ import { createFileList } from "./ui.mjs";
 import { encryptAes, decryptAes, importAESCryptoKey } from "./crypto.mjs";
 import { downloadURI, makeRequest } from "./utils.mjs";
 import { telemetry } from "./telemetry.mjs";
+import { translate } from "./translate.mjs";
+import { config } from "../../config.js";
 
 export function init() {
   function synxitFileAppCreateMenu() {
@@ -93,9 +95,9 @@ async function update_file_list(currentpath) {
     const element = folderContent[i];
     var icon = "";
     if (element["file"]) {
-      icon = "/static/img/file.svg";
+      icon = "img/file.svg";
     } else {
-      icon = "/static/img/folder.svg";
+      icon = "img/folder.svg";
     }
     flist.push({
       text: element["name"],
@@ -133,7 +135,7 @@ async function update_file_list(currentpath) {
   };
   document.getElementById("synxit-file-app-main-list").innerHTML = "";
   if (flist.length == 0) {
-    document.getElementById("synxit-file-app-main-list").innerText = "{__synxit_translate_no_files}";
+    document.getElementById("synxit-file-app-main-list").innerText = translate("{__synxit_translate_no_files}");
   } else {
     createFileList(document.getElementById("synxit-file-app-main-list"), flist, options);
   }
@@ -145,7 +147,7 @@ function update_file_top_bar(path) {
   topbar_path.innerHTML = "";
   function add_separator() {
     var separator = document.createElement("img");
-    separator.src = "/static/img/sub_dir.svg";
+    separator.src = "img/sub_dir.svg";
     separator.draggable = false;
     topbar_path.append(separator);
   }
@@ -203,9 +205,10 @@ async function decryptFileChunks(c, aesKey, callback) {
 }
 
 async function upload_file_data_chunk(file, chunk, content) {
-  let url = "/api/files";
+  let url = config["api"] + "api/files";
   var data = JSON.stringify({
     function: "upload_file_chunk",
+    session: localStorage.getItem("session"),
     data: {
       file: file,
       chunk: chunk,
@@ -215,21 +218,11 @@ async function upload_file_data_chunk(file, chunk, content) {
   return await makeRequest(url, data);
 }
 
-async function delete_file(file) {
-  let url = "/api/files";
-  var data = JSON.stringify({
-    function: "delete_file",
-    data: {
-      file: file,
-    },
-  });
-  return await makeRequest(url, data);
-}
-
 async function get_file_data_chunk(file, chunk) {
-  let url = "/api/files";
+  let url = config["api"] + "api/files";
   var data = JSON.stringify({
     function: "get_file_chunk",
+    session: localStorage.getItem("session"),
     data: {
       file: file,
       chunk: chunk,

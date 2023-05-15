@@ -2,6 +2,9 @@ import { makeRequest } from "./utils.mjs";
 import { telemetry } from "./telemetry.mjs";
 import { initUI } from "./ui.mjs";
 import { init as filesInit, main as filesMain } from "./files.mjs";
+import { int as dashboardInt, main as dashboardMain } from "./dashboard.mjs";
+import { config } from "../../config.js";
+import { translate, translateText, translateElement } from "./translate.mjs";
 
 var _BackgroundServices = {
   currentApp: [],
@@ -11,7 +14,8 @@ var _BackgroundServices = {
 var _SessionData = {};
 
 window.addEventListener("load", async () => {
-  const session_data = await makeRequest("/api/session");
+  translateElement(document.body);
+  const session_data = await makeRequest(config["api"] + "api/session", JSON.stringify({ function: "get_session", session: localStorage.getItem("session") }));
   if (session_data["success"]) {
     _SessionData = session_data["data"];
   }
@@ -56,19 +60,28 @@ async function init() {
     currentApp = "profile";
   } else if (hash == "#/passwords") {
     currentApp = "passwords";
+  } else if (hash.startsWith("#/dashboard")) {
+    if (currentApp != "dashboard") {
+      telemetry("client", "debug", "Loading Dashboard app");
+      await loadAppHTML("dashboard");
+      dashboardInt();
+    }
+    telemetry("client", "debug", "Running dashboard app main function");
+    currentApp = "dashboard";
+    dashboardMain(hash);
   } else {
-    currentApp = "home";
+    window.location.hash = "#/dashboard";
   }
 }
 
 function loadAppHTML(app) {
   return new Promise(function (resolve) {
-    let resURL = "apps/" + app + "/index.html";
+    let resURL = "html/" + app + ".html";
     const xhr = new XMLHttpRequest();
     xhr.open("GET", resURL, true);
     xhr.send();
     xhr.onload = function () {
-      document.querySelector("#synxit-page-content").innerHTML = xhr.response;
+      document.querySelector("#synxit-page-content").innerHTML = translateText(xhr.response);
       render_function_classes();
       resolve(true);
     };
@@ -84,6 +97,6 @@ function render_function_classes() {
     e.innerText = _SessionData["user"]["statusIcon"];
   });
   document.querySelectorAll(".user-avatar-data-value-me").forEach((e) => {
-    e.src = "/avatar/" + _SessionData["user"]["id"];
+    e.src = config["api"] + "avatar/" + _SessionData["user"]["id"];
   });
 }
