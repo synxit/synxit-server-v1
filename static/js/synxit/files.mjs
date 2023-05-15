@@ -1,4 +1,4 @@
-import { vfscListContent, vfscGetFile, vfscCreateFolder, vfscCreateFile } from "./vfsc.mjs";
+import { vfscListContent, vfscGetFile, vfscCreateFolder, vfscCreateFile, vfscDeleteFile } from "./vfsc.mjs";
 import { createFileList } from "./ui.mjs";
 import { encryptAes, decryptAes, importAESCryptoKey } from "./crypto.mjs";
 import { makeRequest } from "./utils.mjs";
@@ -36,7 +36,7 @@ export function init() {
   document.querySelector("input[type=file]").addEventListener("change", async (e) =>
     uploadFilesToFileChunks(e, await importAESCryptoKey("26cc700396b6260a6024450b765c0c6c10efb9c7f3b049e60b5f0cfc7bb42754"), async (x) => {
       const file_id = Date.now();
-      await delete_file(file_id);
+      await vfscDeleteFile(window.location.hash.split("#/files")[1] + e.target.files[0].name);
       var c = [];
       var k = 0;
       document.getElementById("synxit-file-app-create-menu").style.display = "none";
@@ -61,6 +61,10 @@ export function init() {
 export async function main(hash) {
   // get current path
   const currentPath = hash.split("#/files")[1];
+  if (currentPath == "") {
+    window.location.hash = "#/files/";
+    return;
+  }
   if (currentPath.endsWith("/")) {
     update_file_list(currentPath);
   } else {
@@ -111,6 +115,13 @@ async function update_file_list(currentpath) {
         text: "Details", //Details
         click: (e) => {
           console.log(currentpath + e.closest(".synxit-list-box").dataset.name);
+        },
+      },
+      {
+        text: "Delete", //Delete
+        click: async (e) => {
+          await vfscDeleteFile(currentpath + e.closest(".synxit-list-box").dataset.name);
+          await update_file_list(currentpath);
         },
       },
     ],

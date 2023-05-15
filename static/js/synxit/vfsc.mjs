@@ -9,7 +9,11 @@ import { makeRequest } from "./utils.mjs";
 export async function vfscDeleteFile(path, vfscParam = undefined) {
   var vfsc = await getVFSC(vfscParam);
   const pathArray = path2array(path);
-  await delete_file(getFile(vfsc, pathArray)["id"]);
+  const fileArray = await vfscGetFile(path, vfsc);
+  if (fileArray != undefined) {
+    await delete_file(fileArray["id"]);
+  }
+  vfsc = deleteFileFromVFSCArray(pathArray, vfsc);
   return (await setVFSC(vfsc))["success"];
 }
 
@@ -209,7 +213,7 @@ async function setVFSC(vfsc) {
 }
 
 /**
- *
+ * Convert a path to an array
  * @param {string} path
  * @returns {Array}
  */
@@ -225,4 +229,33 @@ function path2array(path) {
   }
   x.push(pathArray[pathArray.length - 1]);
   return x;
+}
+
+/**
+ * Delete file from server
+ * @param {number} file file id
+ * @returns
+ */
+async function delete_file(file) {
+  let url = "/api/files";
+  var data = JSON.stringify({
+    function: "delete_file",
+    data: {
+      file: file,
+    },
+  });
+  return await makeRequest(url, data);
+}
+
+function deleteFileFromVFSCArray(file, vfsc) {
+  function get_path(obj, [prop, ...rest]) {
+    if (!rest.length) {
+      delete obj[prop];
+      return true;
+    } else {
+      return get_path(obj[prop], rest);
+    }
+  }
+  get_path(vfsc, file);
+  return vfsc;
 }
