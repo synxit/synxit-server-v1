@@ -1,7 +1,7 @@
 import { vfscListContent, vfscGetFile, vfscCreateFolder, vfscCreateFile, vfscDeleteFile } from "./vfsc.mjs";
 import { createFileList } from "./ui.mjs";
 import { encryptAes, decryptAes, importAESCryptoKey } from "./crypto.mjs";
-import { makeRequest } from "./utils.mjs";
+import { downloadURI, makeRequest } from "./utils.mjs";
 import { telemetry } from "./telemetry.mjs";
 
 export function init() {
@@ -69,7 +69,12 @@ export async function main(hash) {
     update_file_list(currentPath);
   } else {
     const vfscFileInfo = await vfscGetFile(decodeURIComponent(currentPath));
-    load_file_vfsc(vfscFileInfo["id"], "26cc700396b6260a6024450b765c0c6c10efb9c7f3b049e60b5f0cfc7bb42754", vfscFileInfo["size"]);
+    try {
+      load_file_vfsc(vfscFileInfo["id"], "26cc700396b6260a6024450b765c0c6c10efb9c7f3b049e60b5f0cfc7bb42754", vfscFileInfo["size"]);
+    } catch (e) {
+      telemetry("client", "error", "Error while loading file:\n" + e);
+      location.hash = "#/files/";
+    }
     const parentPath = removeFileFromPath(currentPath);
     update_file_list(parentPath);
   }
@@ -268,6 +273,8 @@ async function load_file_vfsc(file, key, size) {
         document.getElementById("synxit-file-app-main-list").innerHTML =
           '<img style="width: calc(100% - 40px); height: calc(100% - 40px); padding: 15px 20px; object-fit: contain" id="file-view-element" />';
         document.getElementById("file-view-element").src = fileURI;
+      } else {
+        downloadURI(fileURI, "file");
       }
       telemetry("client", "success", "All Chunks decrypted");
     }
