@@ -259,12 +259,10 @@ async function load_file_vfsc(file, key, size) {
     }
     if (p + 1 === f) {
       if (fileType.startsWith("data:video/")) {
-        document.getElementById("synxit-file-app-main-list").innerHTML =
-          '<video style="width: calc(100% - 40px); height: calc(100% - 40px); padding: 15px 20px; object-fit: contain" controls id="file-view-element"></video>';
+        openFile('<video style="width: calc(100% - 40px); height: calc(100% - 40px); padding: 15px 20px; object-fit: contain" controls id="file-view-element"></video>');
         document.getElementById("file-view-element").src = fileURI;
       } else if (fileType.startsWith("data:image/")) {
-        document.getElementById("synxit-file-app-main-list").innerHTML =
-          '<img style="width: calc(100% - 40px); height: calc(100% - 40px); padding: 15px 20px; object-fit: contain" id="file-view-element" />';
+        openFile('<img style="object-fit: contain; max-width: 100%; max-height: 100%; width: auto; height: auto; z-index: 10" id="file-view-element" />');
         document.getElementById("file-view-element").src = fileURI;
       } else {
         downloadURI(fileURI, "file");
@@ -272,4 +270,21 @@ async function load_file_vfsc(file, key, size) {
       telemetry("client", "success", "All Chunks decrypted");
     }
   });
+}
+
+function openFile(p) {
+  const container = document.createElement("div");
+  const closeBtn = document.createElement("button");
+  closeBtn.innerText = "X";
+  container.classList.add("synxit-file-app-file-view-background");
+  closeBtn.addEventListener("click", () => {
+    container.remove();
+    window.location.hash = "#/files" + removeFileFromPath(window.location.hash.split("#/files")[1]);
+  });
+  const fileView = document.createElement("div");
+  fileView.innerHTML = p;
+  fileView.classList.add("synxit-file-app-file-view");
+  container.append(closeBtn);
+  container.append(fileView);
+  document.body.append(container);
 }

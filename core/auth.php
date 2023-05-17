@@ -7,7 +7,6 @@ $data = json_decode(file_get_contents("php://input"), true);
 
 if ($data["function"] == "get_challenge") {
     $blocked = $synxit->check_blocked($data["data"]["user"], $_SERVER["REMOTE_ADDR"]);
-    $session->generate_session();
     if ($blocked) {
         echo json_encode(array("success" => false));
         return;

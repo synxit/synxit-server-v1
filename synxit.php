@@ -193,6 +193,8 @@ trait translate
 {
     public $translation;
     public $synxit_var_replace;
+
+    use \synxit\utils\core;
     /**
      * Translate a string
      * @param string $input the string to translate
@@ -200,7 +202,11 @@ trait translate
      */
     function translate(string $input): string
     {
-        $this->lang = $GLOBALS["session"]->get_lang();
+        if (isset($GLOBALS["session"])) {
+            $this->lang = $GLOBALS["session"]->get_lang();
+        } else {
+            $this->lang = $this->config["defaults"]["lang"];
+        }
         $this->translation = json_decode(file_get_contents($this->config["paths"]["main"] . "/core/translations/" . $this->lang . ".json"), true);
         if ($this->is_web()) {
             $this->synxit_var_replace = array("{__synxit_var_remote_ip}" => $_SERVER['REMOTE_ADDR'], "{__synxit_var_request_url}" => $_SERVER["PHP_SELF"], "{__synxit_var_bottom_right_message}" => "version v" . SYNXIT_VERSION);
@@ -576,7 +582,7 @@ class error
                 "http_status" => 404
             )
         );
-        http_response_code((int) $errors[$error_code]["http_status"]);
+        //http_response_code((int) $errors[$error_code]["http_status"]);
         $error_name = $errors[$error_code]["name"];
         $error_text = $errors[$error_code]["text"];
         $error_page = file_get_contents($this->config["paths"]["main"] . "/pages/error.html");
@@ -649,17 +655,18 @@ class session
     /**
      * @param string $session_id
      */
-    function __construct(string $session_id = "")
+    function __construct(string $session_id = "undefined")
     {
+        if ($session_id == "undefined") {
+            $this->id = $this->generate_secret(64);
+            $session_id = $this->id;
+        }
         $this->__config_construct();
         if (preg_match('/^[a-zA-Z0-9.]+$/', $session_id)) {
             $this->id = $session_id;
             if (!file_exists($this->config["paths"]["data"] . "/sessions/" . $session_id . ".json")) {
                 $this->access = false;
                 return;
-            }
-            if ($session_id === "") {
-                $session_id = $_COOKIE["synxit_session"];
             }
             $this->id = $session_id;
             $this->reload();
@@ -725,15 +732,16 @@ class session
      */
     public function generate_challenge(string $uid): array
     {
+        $this->generate_session();
         if ($this->user_exist($uid)) {
             $user = new \synxit\core\user($uid);
             $password_salt = $user->get_password_salt();
-            $challenge = bin2hex(random_bytes(32));
+            $challenge = $this->generate_secret(64);
             $this->data = array("login" => array("challenge" => $challenge, "user" => $user->id, "challenge_expire" => time() + 10));
-            return array("challenge" => $challenge, "salt" => $password_salt);
+            return array("challenge" => $challenge, "salt" => $password_salt, "session" => $this->id);
         } else {
             $this->data = array("login" => array("challenge" => "null", "user" => ""));
-            return array("challenge" => bin2hex(random_bytes(32)), "salt" => "0000");
+            return array("challenge" => $this->generate_secret(64), "salt" => "0000", "session" => $this->id);
         }
     }
 
@@ -758,7 +766,6 @@ class session
     {
         unlink($this->config["paths"]["data"] . "/sessions/" . $this->id . ".json");
         unset($this->data);
-        setcookie("synxit_session", "", time() - 60 * 60 * 24, "/");
     }
 
     /**
