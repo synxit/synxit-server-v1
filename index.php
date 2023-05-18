@@ -4,7 +4,7 @@ header("Access-Control-Allow-Origin: *");
 $url = $_SERVER["PHP_SELF"];
 
 $data = json_decode(file_get_contents("php://input"), true);
-if ($data != null) {
+if ($data !== null && $data["session"] !== null) {
     $session = new \synxit\core\session($data["session"]);
 } else {
     $session = new \synxit\core\session("undefined");
