@@ -24,9 +24,9 @@ if ($url === "/status") {
     $avatar_user = new \synxit\core\user($matches[1]);
     include $synxit->config["paths"]["main"] . "/core/avatar.php";
 } else if ($url === "/privacy/") {
-    echo $synxit->translate(file_get_contents($synxit->config["paths"]["main"] . "/pages/privacy.html"));
+    echo (file_get_contents($synxit->config["paths"]["main"] . "/pages/privacy.html"));
 } else if ($url === "/imprint/") {
-    echo $synxit->translate(file_get_contents($synxit->config["paths"]["main"] . "/pages/imprint.html"));
+    echo (file_get_contents($synxit->config["paths"]["main"] . "/pages/imprint.html"));
 } else {
     new \synxit\core\error(4);
 }

@@ -189,43 +189,6 @@ trait security
     }
 }
 
-trait translate
-{
-    public $translation;
-    public $synxit_var_replace;
-
-    use \synxit\utils\core;
-    /**
-     * Translate a string
-     * @param string $input the string to translate
-     * @return string
-     */
-    function translate(string $input): string
-    {
-        if (isset($GLOBALS["session"])) {
-            $this->lang = $GLOBALS["session"]->get_lang();
-        } else {
-            $this->lang = $this->config["defaults"]["lang"];
-        }
-        $this->translation = json_decode(file_get_contents($this->config["paths"]["main"] . "/core/translations/" . $this->lang . ".json"), true);
-        if ($this->is_web()) {
-            $this->synxit_var_replace = array("{__synxit_var_remote_ip}" => $_SERVER['REMOTE_ADDR'], "{__synxit_var_request_url}" => $_SERVER["PHP_SELF"], "{__synxit_var_bottom_right_message}" => "version v" . SYNXIT_VERSION);
-        }
-
-        $c = $input;
-        $translation_keys = array_keys($this->translation["data"]);
-        for ($i = 0; $i < count($this->translation["data"]); $i++) {
-            $c = str_replace($translation_keys[$i], $this->translation["data"][$translation_keys[$i]], $c);
-        }
-
-        $synxit_var_keys = array_keys($this->synxit_var_replace);
-        for ($i = 0; $i < count($this->synxit_var_replace); $i++) {
-            $c = str_replace($synxit_var_keys[$i], $this->synxit_var_replace[$synxit_var_keys[$i]], $c);
-        }
-        return $c;
-    }
-}
-
 use \PHPMailer\PHPMailer\PHPMailer;
 use \PHPMailer\PHPMailer\SMTP;
 use \PHPMailer\PHPMailer\Exception;
@@ -553,7 +516,6 @@ class user
 
 class error
 {
-    use \synxit\core\translate;
     use \synxit\core\config {
         \synxit\core\config::__construct as private __config_construct;
     }
@@ -588,7 +550,7 @@ class error
         $error_page = file_get_contents($this->config["paths"]["main"] . "/pages/error.html");
         $error_page = str_replace("{__synxit_var_error}", $error_name, $error_page);
         $error_page = str_replace("{__synxit_var_error_text}", $error_text, $error_page);
-        echo $this->translate($error_page);
+        echo $error_page;
     }
 }
 
@@ -787,21 +749,6 @@ class session
         $this->data["user"] = $user->id;
         $this->user = new \synxit\core\user($this->data["user"]);
         unset($this->data["login"]);
-    }
-
-    /**
-     * Get the current language
-     * @return string
-     * @todo implement a language selector
-     */
-    public function get_lang(): string
-    {
-        if ($this->access) {
-            if (isset($this->user->user_data["settings"]["lang"])) {
-                return $this->user->user_data["settings"]["lang"];
-            }
-        }
-        return $this->config["defaults"]["lang"];
     }
 
     function __destruct()
@@ -1173,7 +1120,6 @@ class synxit
     use \synxit\core\config {
         \synxit\core\config::__construct as private __config_construct;
     }
-    use \synxit\core\translate;
     use \synxit\core\security;
     use \synxit\core\status;
     use \synxit\core\cache;
