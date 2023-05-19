@@ -49,11 +49,9 @@ if ($data["function"] == "get_challenge") {
         echo json_encode(array("success" => false, "data" => array("require_2FA" => true)));
     }
 } else if ($data["function"] == "setup_user") {
-    if ($session->access) {
-        $user = new \synxit\core\user($session->user->id);
-        $user->set_private_key_ring($data["data"]["KeyRing"]);
+    $user = new \synxit\core\user($data["data"]["user"]);
+    if ($user->check_setup_key($data["data"]["setup_key"])) {
+        $user->set_private_key_ring($data["data"]["keyRing"]);
         $user->set_auth_data($data["data"]["authData"]);
-    } else {
-        echo json_encode(array("success" => false, "error" => array("msg" => "user auth error")));
     }
 }

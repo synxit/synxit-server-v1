@@ -429,6 +429,17 @@ class user
         $this->save();
     }
 
+    public function check_setup_key($key)
+    {
+        if ($this->user_data["secure"]["setup_key"] == $key) {
+            unset($this->user_data["secure"]["setup_key"]);
+            $this->save();
+            return true;
+        } else {
+            return false;
+        }
+    }
+
     /**
      * Get Private Key Ring
      * @return array
