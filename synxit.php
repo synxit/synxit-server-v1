@@ -473,6 +473,8 @@ class user
                 $data["img"] = base64_encode($data["img"]);
             }
         } else {
+            $data["mime"] = "image/svg+xml";
+            $data["img"] = $this->unique_img($this->id);
         }
         return array("type" => "user_info", "success" => true, "data" => $data);
     }
