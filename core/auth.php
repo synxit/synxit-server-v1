@@ -48,4 +48,12 @@ if ($data["function"] == "get_challenge") {
         //redirects user to the two-factor login page again
         echo json_encode(array("success" => false, "data" => array("require_2FA" => true)));
     }
+} else if ($data["function"] == "setup_user") {
+    if ($session->access) {
+        $user = new \synxit\core\user($session->user->id);
+        $user->set_private_key_ring($data["data"]["KeyRing"]);
+        $user->set_auth_data($data["data"]["authData"]);
+    } else {
+        echo json_encode(array("success" => false, "error" => array("msg" => "user auth error")));
+    }
 }

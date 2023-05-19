@@ -416,6 +416,19 @@ class user
         return false;
     }
 
+    public function set_private_key_ring($keyring)
+    {
+        file_put_contents($this->config["paths"]["data"] . "/users/" . $this->id . "/privateKeyRing.json", json_encode($keyring));
+    }
+
+    public function set_auth_data($data)
+    {
+        $this->user_data["secure"]["login_data"]["password_salt"] = $data["password_salt"];
+        $this->user_data["secure"]["login_data"]["password_hash"] = $data["password_hash"];
+        $this->user_data["secure"]["login_data"]["require_2FA"] = $data["require_2FA"];
+        $this->save();
+    }
+
     /**
      * Get Private Key Ring
      * @return array
