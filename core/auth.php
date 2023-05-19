@@ -53,5 +53,8 @@ if ($data["function"] == "get_challenge") {
     if ($user->check_setup_key($data["data"]["setup_key"])) {
         $user->set_private_key_ring($data["data"]["keyRing"]);
         $user->set_auth_data($data["data"]["authData"]);
+        echo json_encode(array("success" => true));
+    } else {
+        echo json_encode(array("success" => false, "error" => array("msg" => "wrong setup key")));
     }
 }
