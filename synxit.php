@@ -189,37 +189,6 @@ trait security
     }
 }
 
-trait translate
-{
-    public $translation;
-    public $synxit_var_replace;
-    /**
-     * Translate a string
-     * @param string $input the string to translate
-     * @return string
-     */
-    function translate(string $input): string
-    {
-        $this->lang = $GLOBALS["session"]->get_lang();
-        $this->translation = json_decode(file_get_contents($this->config["paths"]["main"] . "/core/translations/" . $this->lang . ".json"), true);
-        if ($this->is_web()) {
-            $this->synxit_var_replace = array("{__synxit_var_remote_ip}" => $_SERVER['REMOTE_ADDR'], "{__synxit_var_request_url}" => $_SERVER["PHP_SELF"], "{__synxit_var_bottom_right_message}" => "version v" . SYNXIT_VERSION);
-        }
-
-        $c = $input;
-        $translation_keys = array_keys($this->translation["data"]);
-        for ($i = 0; $i < count($this->translation["data"]); $i++) {
-            $c = str_replace($translation_keys[$i], $this->translation["data"][$translation_keys[$i]], $c);
-        }
-
-        $synxit_var_keys = array_keys($this->synxit_var_replace);
-        for ($i = 0; $i < count($this->synxit_var_replace); $i++) {
-            $c = str_replace($synxit_var_keys[$i], $this->synxit_var_replace[$synxit_var_keys[$i]], $c);
-        }
-        return $c;
-    }
-}
-
 use \PHPMailer\PHPMailer\PHPMailer;
 use \PHPMailer\PHPMailer\SMTP;
 use \PHPMailer\PHPMailer\Exception;
@@ -447,6 +416,30 @@ class user
         return false;
     }
 
+    public function set_private_key_ring($keyring)
+    {
+        file_put_contents($this->config["paths"]["data"] . "/users/" . $this->id . "/privateKeyRing.json", json_encode($keyring));
+    }
+
+    public function set_auth_data($data)
+    {
+        $this->user_data["secure"]["login_data"]["password_salt"] = $data["salt"];
+        $this->user_data["secure"]["login_data"]["password_hash"] = $data["hash"];
+        $this->user_data["secure"]["login_data"]["require_2FA"] = $data["require_2FA"];
+        $this->save();
+    }
+
+    public function check_setup_key($key)
+    {
+        if ($this->user_data["secure"]["setup_key"] == $key) {
+            unset($this->user_data["secure"]["setup_key"]);
+            $this->save();
+            return true;
+        } else {
+            return false;
+        }
+    }
+
     /**
      * Get Private Key Ring
      * @return array
@@ -504,6 +497,8 @@ class user
                 $data["img"] = base64_encode($data["img"]);
             }
         } else {
+            $data["mime"] = "image/svg+xml";
+            $data["img"] = base64_encode($this->unique_img($this->id));
         }
         return array("type" => "user_info", "success" => true, "data" => $data);
     }
@@ -547,7 +542,6 @@ class user
 
 class error
 {
-    use \synxit\core\translate;
     use \synxit\core\config {
         \synxit\core\config::__construct as private __config_construct;
     }
@@ -576,13 +570,13 @@ class error
                 "http_status" => 404
             )
         );
-        http_response_code((int) $errors[$error_code]["http_status"]);
+        //http_response_code((int) $errors[$error_code]["http_status"]);
         $error_name = $errors[$error_code]["name"];
         $error_text = $errors[$error_code]["text"];
         $error_page = file_get_contents($this->config["paths"]["main"] . "/pages/error.html");
         $error_page = str_replace("{__synxit_var_error}", $error_name, $error_page);
         $error_page = str_replace("{__synxit_var_error_text}", $error_text, $error_page);
-        echo $this->translate($error_page);
+        echo $error_page;
     }
 }
 
@@ -640,7 +634,7 @@ class session
     }
     use \synxit\utils\core;
 
-    public array $data;
+    public array $data = [];
     private string $id;
     public readonly bool $access;
 
@@ -649,17 +643,18 @@ class session
     /**
      * @param string $session_id
      */
-    function __construct(string $session_id = "")
+    function __construct(string $session_id = "undefined")
     {
+        if ($session_id == "undefined") {
+            $this->id = $this->generate_secret(64);
+            $session_id = $this->id;
+        }
         $this->__config_construct();
         if (preg_match('/^[a-zA-Z0-9.]+$/', $session_id)) {
             $this->id = $session_id;
             if (!file_exists($this->config["paths"]["data"] . "/sessions/" . $session_id . ".json")) {
                 $this->access = false;
                 return;
-            }
-            if ($session_id === "") {
-                $session_id = $_COOKIE["synxit_session"];
             }
             $this->id = $session_id;
             $this->reload();
@@ -725,15 +720,16 @@ class session
      */
     public function generate_challenge(string $uid): array
     {
+        $this->generate_session();
         if ($this->user_exist($uid)) {
             $user = new \synxit\core\user($uid);
             $password_salt = $user->get_password_salt();
-            $challenge = bin2hex(random_bytes(32));
+            $challenge = $this->generate_secret(64);
             $this->data = array("login" => array("challenge" => $challenge, "user" => $user->id, "challenge_expire" => time() + 10));
-            return array("challenge" => $challenge, "salt" => $password_salt);
+            return array("challenge" => $challenge, "salt" => $password_salt, "session" => $this->id);
         } else {
             $this->data = array("login" => array("challenge" => "null", "user" => ""));
-            return array("challenge" => bin2hex(random_bytes(32)), "salt" => "0000");
+            return array("challenge" => $this->generate_secret(64), "salt" => "0000", "session" => $this->id);
         }
     }
 
@@ -757,8 +753,7 @@ class session
     function destroy(): void
     {
         unlink($this->config["paths"]["data"] . "/sessions/" . $this->id . ".json");
-        unset($this->data);
-        setcookie("synxit_session", "", time() - 60 * 60 * 24, "/");
+        $this->data = array();
     }
 
     /**
@@ -780,21 +775,6 @@ class session
         $this->data["user"] = $user->id;
         $this->user = new \synxit\core\user($this->data["user"]);
         unset($this->data["login"]);
-    }
-
-    /**
-     * Get the current language
-     * @return string
-     * @todo implement a language selector
-     */
-    public function get_lang(): string
-    {
-        if ($this->access) {
-            if (isset($this->user->user_data["settings"]["lang"])) {
-                return $this->user->user_data["settings"]["lang"];
-            }
-        }
-        return $this->config["defaults"]["lang"];
     }
 
     function __destruct()
@@ -1166,7 +1146,6 @@ class synxit
     use \synxit\core\config {
         \synxit\core\config::__construct as private __config_construct;
     }
-    use \synxit\core\translate;
     use \synxit\core\security;
     use \synxit\core\status;
     use \synxit\core\cache;

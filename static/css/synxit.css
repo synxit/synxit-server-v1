@@ -698,6 +698,15 @@ input[readonly="true"] {
   font-size: 20px;
 }
 
+.synxit-file-app-file-view-background {
+  background: var(--background);
+  height: 100%;
+  width: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
 button.synxit-login-button {
   cursor: pointer;
   background: #ff9100;
@@ -864,8 +873,8 @@ a.synxit-login-link-dark {
 
 .synxit-bottom-right-message {
   position: absolute;
-  bottom: 1px;
-  right: 1px;
+  bottom: 0px;
+  right: 0px;
   color: red;
   padding: 5px;
   border-top-left-radius: 8px;
@@ -874,6 +883,7 @@ a.synxit-login-link-dark {
   background: var(--background);
   user-select: none;
   pointer-events: none;
+  z-index: 10;
 }
 
 /* SYNXIT SWITCHES */
