@@ -13,6 +13,48 @@ if (isset($argv[1])) {
         echo "Maintenance: " . ($status["maintenance"] ? "true" : "false") . PHP_EOL;
         echo "Message: " . $status["message"] . PHP_EOL;
         echo "CPU usage: " . $synxit->get_cpu_usage() . "%" . PHP_EOL;
+    } else if ($argv[1] == "user") {
+        if ($argv[2] == "add") {
+            if ($synxit->user_exist($argv[3])) {
+                echo "User already exists" . PHP_EOL;
+                exit(1);
+            }
+            echo "Adding user folder for " . $argv[3] . PHP_EOL;
+            mkdir($synxit->config["paths"]["data"] . "/users/" . $argv[3]);
+            echo "Adding file folder for " . $argv[3] . PHP_EOL;
+            mkdir($synxit->config["paths"]["data"] . "/users/" . $argv[3] . "/files");
+            $user_data = array(
+                "avatar" => array("source" => "synxit"),
+                "info" => array(
+                    "display_name" => $argv[5],
+                    "status_icon" => "🦙", // arcticAlpaca just because
+                ),
+                "active" => false,
+                "emails" => array(
+                    array("email" => $argv[4], "type" => "default"),
+                ),
+                "secure" => array(
+                    "login_data" => array(),
+                    "setup_key" => $synxit->generate_secret(32),
+                )
+            );
+            echo "Adding user data for " . $argv[3] . PHP_EOL;
+            file_put_contents($synxit->config["paths"]["data"] . "/users/" . $argv[3] . "/data.json", json_encode($user_data));
+            echo "Create virtual file system constructor for " . $argv[3] . PHP_EOL;
+            file_put_contents($synxit->config["paths"]["data"] . "/users/" . $argv[3] . "/files/vfsc.json", '{"_content":{}}');
+            $link = "https://app.synxit.de/setup.html#" . base64_encode(json_encode(array("user" => $argv[3], "setup_key" => $user_data["secure"]["setup_key"])));
+            echo "Sending verification email to " . $argv[4] . PHP_EOL;
+            echo " - Create synxit email object" . PHP_EOL;
+            $email = new \synxit\core\email();
+            echo " - Set email subject" . PHP_EOL;
+            $email->set_subject("Welcome to synxit!");
+            echo " - Add email recipient" . PHP_EOL;
+            $email->add_recipient($argv[4]);
+            echo " - Set email body" . PHP_EOL;
+            $email->set_body("Hello " . $argv[5] . ",\n\nWelcome to synxit!\n\nTo verify your email address, please click the following link:\n\n" . $link . "\n\nIf you did not register for synxit, please ignore this email.\n\nHave fun,\nYour synxit team");
+            echo "Send email" . PHP_EOL;
+            $email->send($argv[4]);
+        }
     }
 } else {
     echo "Welcome to the synxit-cli!" . PHP_EOL;
