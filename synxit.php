@@ -729,7 +729,7 @@ class session
     function destroy(): void
     {
         unlink($this->config["paths"]["data"] . "/sessions/" . $this->id . ".json");
-        unset($this->data);
+        $this->data = array();
     }
 
     /**
