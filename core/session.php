@@ -10,6 +10,7 @@ if ($session->access) {
         echo json_encode(array("success" => true, "data" => array("user" => array("id" => $session->user->id, "displayName" => $session->user->get_display_name(), "statusIcon" => $session->user->get_status_icon()))));
     } else if ($data["function"] == "destroy_session") {
         $session->destroy();
+        echo json_encode(array("success" => true));
     }
 } else {
     echo json_encode(array("success" => false, "error" => array("msg" => "user auth error")));
