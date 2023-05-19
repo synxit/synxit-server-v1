@@ -474,7 +474,7 @@ class user
             }
         } else {
             $data["mime"] = "image/svg+xml";
-            $data["img"] = $this->unique_img($this->id);
+            $data["img"] = base64_encode($this->unique_img($this->id));
         }
         return array("type" => "user_info", "success" => true, "data" => $data);
     }
