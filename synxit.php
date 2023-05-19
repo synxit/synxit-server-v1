@@ -423,7 +423,9 @@ class user
 
     public function set_auth_data($data)
     {
-        $this->user_data["secure"]["login_data"] = $data;
+        $this->user_data["secure"]["login_data"]["password_salt"] = $data["salt"];
+        $this->user_data["secure"]["login_data"]["password_hash"] = $data["hash"];
+        $this->user_data["secure"]["login_data"]["require_2FA"] = $data["require_2FA"];
         $this->save();
     }
 
