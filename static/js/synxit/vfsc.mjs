@@ -1,5 +1,5 @@
 import { makeRequest } from "./utils.mjs";
-
+import { config } from "../../config.js";
 /**
  * Delete a file from the vfsc and the server
  * @param {string} path
@@ -9,7 +9,11 @@ import { makeRequest } from "./utils.mjs";
 export async function vfscDeleteFile(path, vfscParam = undefined) {
   var vfsc = await getVFSC(vfscParam);
   const pathArray = path2array(path);
-  await delete_file(getFile(vfsc, pathArray)["id"]);
+  const fileArray = await vfscGetFile(path, vfsc);
+  if (fileArray != undefined) {
+    await delete_file(fileArray["id"]);
+  }
+  vfsc = deleteFileFromVFSCArray(pathArray, vfsc);
   return (await setVFSC(vfsc))["success"];
 }
 
@@ -83,16 +87,13 @@ export async function vfscCreateFile(path, file, id, chunks, vfscParam) {
     const pathArray = path2array(path);
     function get_path(obj, [prop, ...rest]) {
       if (!rest.length) {
-        obj[prop] = {
-          _content: {
-            ...obj[prop]["_content"],
-            [file]: {
-              id: id,
-              size: chunks,
-              file: true,
-            },
-          },
-          file: false,
+        if (obj[prop]["_content"].length == 0) {
+          obj[prop]["_content"] = {};
+        }
+        obj[prop]["_content"][file] = {
+          id: id,
+          size: chunks,
+          file: true,
         };
         return true;
       } else {
@@ -101,16 +102,17 @@ export async function vfscCreateFile(path, file, id, chunks, vfscParam) {
     }
     get_path(vfsc, pathArray);
   } else {
-    vfsc["_content"] = {
-      [file]: {
-        id: id,
-        size: chunks,
-        file: true,
-      },
+    if (vfsc["_content"].length == 0) {
+      vfsc["_content"] = {};
+    }
+    vfsc["_content"][file] = {
+      id: id,
+      size: chunks,
+      file: true,
     };
   }
-  await setVFSC(vfsc);
   console.log(vfsc);
+  await setVFSC(vfsc);
   return true;
 }
 /**
@@ -128,15 +130,12 @@ export async function vfscCreateFolder(path, folder, vfscParam) {
     const pathArray = path2array(path);
     function get_path(obj, [prop, ...rest]) {
       if (!rest.length) {
-        obj[prop] = {
-          _content: {
-            ...obj[prop]["_content"],
-            [folder]: {
-              _content: {},
-              file: false,
-            },
-          },
+        if (obj[prop]["_content"].length == 0) {
+          obj[prop]["_content"] = {};
+        }
+        obj[prop]["_content"][folder] = {
           file: false,
+          _content: {},
         };
         return true;
       } else {
@@ -145,16 +144,16 @@ export async function vfscCreateFolder(path, folder, vfscParam) {
     }
     get_path(vfsc, pathArray);
   } else {
-    vfsc["_content"] = {
-      [folder]: {
-        _content: {},
-        file: false,
-      },
+    if (vfsc["_content"].length == 0) {
+      vfsc["_content"] = {};
+    }
+    vfsc["_content"][folder] = {
+      file: false,
+      _content: {},
     };
   }
   await setVFSC(vfsc);
   console.log(vfsc);
-  return true;
 }
 
 /**
@@ -193,8 +192,9 @@ async function getVFSC(vfscParam = undefined) {
   } else {
     var data = JSON.stringify({
       function: "get_vfsc",
+      session: localStorage.getItem("session"),
     });
-    return (await makeRequest("/api/files", data))["data"];
+    return (await makeRequest(config["api"] + "api/files", data))["data"];
   }
 }
 
@@ -206,15 +206,16 @@ async function getVFSC(vfscParam = undefined) {
 async function setVFSC(vfsc) {
   var data = JSON.stringify({
     function: "update_vfsc",
+    session: localStorage.getItem("session"),
     data: {
       vfsc: vfsc,
     },
   });
-  return await makeRequest("/api/files", data);
+  return await makeRequest(config["api"] + "api/files", data);
 }
 
 /**
- *
+ * Convert a path to an array
  * @param {string} path
  * @returns {Array}
  */
@@ -230,4 +231,34 @@ function path2array(path) {
   }
   x.push(pathArray[pathArray.length - 1]);
   return x;
+}
+
+/**
+ * Delete file from server
+ * @param {number} file file id
+ * @returns
+ */
+async function delete_file(file) {
+  let url = config["api"] + "api/files";
+  var data = JSON.stringify({
+    function: "delete_file",
+    session: localStorage.getItem("session"),
+    data: {
+      file: file,
+    },
+  });
+  return await makeRequest(url, data);
+}
+
+function deleteFileFromVFSCArray(file, vfsc) {
+  function get_path(obj, [prop, ...rest]) {
+    if (!rest.length) {
+      delete obj[prop];
+      return true;
+    } else {
+      return get_path(obj[prop], rest);
+    }
+  }
+  get_path(vfsc, file);
+  return vfsc;
 }

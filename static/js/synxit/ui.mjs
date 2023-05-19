@@ -55,7 +55,7 @@ class select {
           if (element.sender == "moderator") {
             sender_user_role = document.createElement("img");
             sender_user_role.classList.add("synxit-chat-message-sender-row-user-role");
-            sender_user_role.src = "/static/img/chat_moderator.svg";
+            sender_user_role.src = "img/chat_moderator.svg";
             sender_user_role.loading = "lazy";
             sender_row.appendChild(sender_user_role);
           }
@@ -244,7 +244,7 @@ export function createFileList(element, a, options = {}) {
     if (options.contextMenu) {
       const list_context_btn = document.createElement("img");
       list_context_btn.classList.add("synxit-list-context-btn");
-      list_context_btn.src = "/static/img/menu.svg";
+      list_context_btn.src = "img/menu.svg";
       list_context_btn.loading = "lazy";
       list_context_btn.addEventListener("click", (e) => {
         e.preventDefault();
@@ -316,7 +316,7 @@ function createModal(a, template = document.createElement("div")) {
   var modal_background = document.createElement("div");
   var modal_box = document.createElement("div");
   var modal_body = document.createElement("div");
-  modal_close_btn.src = "/static/img/close.svg";
+  modal_close_btn.src = "img/close.svg";
   modal_close_btn.loading = "lazy";
   function modal_close() {
     document.body.removeChild(modal_element);
@@ -345,7 +345,7 @@ function createModal(a, template = document.createElement("div")) {
 }
 
 function showNotification(title, type, content, callback, timeout) {
-  function native(t, msg, icon = "/static/img/icon.svg") {
+  function native(t, msg, icon = "img/icon.svg") {
     if (!("Notification" in window)) {
       alert("This browser does not support desktop notification");
     } else if (Notification.permission === "granted") {
