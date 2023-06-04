@@ -540,46 +540,6 @@ class user
     }
 }
 
-class error
-{
-    use \synxit\core\config {
-        \synxit\core\config::__construct as private __config_construct;
-    }
-    public function __construct(int $error_code = 0)
-    {
-        $this->__config_construct();
-        $errors = array(
-            0 => array(
-                "name" => "{__synxit_translate_unexpected_error}",
-                "text" => "{__synxit_translate_unexpected_error_text}",
-                "http_status" => 400
-            ),
-            5 => array(
-                "name" => "{__synxit_translate_internal_error}",
-                "text" => "{__synxit_translate_internal_error_text}",
-                "http_status" => 500
-            ),
-            3 => array(
-                "name" => "{__synxit_translate_access_denied_error}",
-                "text" => "{__synxit_translate_access_denied_error_text}",
-                "http_status" => 403
-            ),
-            4 => array(
-                "name" => "{__synxit_translate_not_found_error}",
-                "text" => "{__synxit_translate_not_found_error_text}",
-                "http_status" => 404
-            )
-        );
-        //http_response_code((int) $errors[$error_code]["http_status"]);
-        $error_name = $errors[$error_code]["name"];
-        $error_text = $errors[$error_code]["text"];
-        $error_page = file_get_contents($this->config["paths"]["main"] . "/pages/error.html");
-        $error_page = str_replace("{__synxit_var_error}", $error_name, $error_page);
-        $error_page = str_replace("{__synxit_var_error_text}", $error_text, $error_page);
-        echo $error_page;
-    }
-}
-
 class logger
 {
     use \synxit\core\config {
@@ -669,8 +629,7 @@ class session
                 $this->access = false;
             }
         } else {
-            new \synxit\core\error(5);
-            exit;
+            return false;
         }
     }
 
@@ -1170,7 +1129,6 @@ if ($synxit->is_web()) {
         $logger->access();
     }
     if ($synxit->check_blacklist($_SERVER['REMOTE_ADDR'])) {
-        new \synxit\core\error(3);
         exit;
     }
 }
