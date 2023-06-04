@@ -23,10 +23,6 @@ if ($url === "/status") {
 } else if (preg_match("/\/avatar\/([a-zA-Z0-9.]+$)/", $url, $matches)) {
     $avatar_user = new \synxit\core\user($matches[1]);
     include $synxit->config["paths"]["main"] . "/core/avatar.php";
-} else if ($url === "/privacy/") {
-    echo (file_get_contents($synxit->config["paths"]["main"] . "/pages/privacy.html"));
-} else if ($url === "/imprint/") {
-    echo (file_get_contents($synxit->config["paths"]["main"] . "/pages/imprint.html"));
 } else {
-    new \synxit\core\error(4);
+    header("Location: /app/");
 }
