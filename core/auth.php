@@ -60,6 +60,7 @@ if ($data["function"] == "get_challenge") {
 } else if ($data["function"] == "change_password") {
     $user = new \synxit\core\user($session->data["login"]["user"]);
     $user->set_auth_data($data["data"]["authData"]);
+    $user->set_private_key_ring($data["data"]["keyRing"]);
 } else {
     echo json_encode(array("success" => false, "error" => array("msg" => "unknown function")));
 }
