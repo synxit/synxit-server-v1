@@ -57,4 +57,9 @@ if ($data["function"] == "get_challenge") {
     } else {
         echo json_encode(array("success" => false, "error" => array("msg" => "wrong setup key")));
     }
+} else if ($data["function"] == "change_password") {
+    $user = new \synxit\core\user($session->data["login"]["user"]);
+    $user->set_auth_data($data["data"]["authData"]);
+} else {
+    echo json_encode(array("success" => false, "error" => array("msg" => "unknown function")));
 }
