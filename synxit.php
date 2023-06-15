@@ -33,7 +33,7 @@ declare(strict_types=1);
 
 namespace synxit\core;
 
-define("SYNXIT_VERSION", "0.0.1");
+define("SYNXIT_VERSION", "0.0.0");
 
 trait config
 {
@@ -99,7 +99,7 @@ trait security
      * @param string $user_agent the user agent of the user
      * @return void
      */
-    public function failed_auth(string $user, string $ip)
+    public function failed_auth(string $user, string $ip): void
     {
         $this->cleanup_failed_auth();
         if (file_exists($this->config["paths"]["data"] . "/failed_auth.json")) {
@@ -386,7 +386,7 @@ class user
      * Save user data in data.json
      * @return void
      */
-    private function save()
+    private function save(): void
     {
         file_put_contents($this->config["paths"]["data"] . "/users/" . $this->id . "/data.json", json_encode($this->user_data));
     }
@@ -396,13 +396,13 @@ class user
      * @return void
      * @todo implement Email Notification
      */
-    public function lock()
+    public function lock(): void
     {
         $this->user_data["lock"] = array("secret" => $this->generate_secret(64), "locked" => true);
         $this->save();
     }
 
-    public function is_locked()
+    public function is_locked(): bool
     {
         if ($this->user_data["lock"]["locked"]) {
             return true;
