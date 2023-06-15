@@ -355,6 +355,14 @@ class user
         }
     }
 
+    public function is_active(): bool
+    {
+        if ($this->user_data["active"]) {
+            return true;
+        } else {
+            return false;
+        }
+    }
     public function __destruct()
     {
         //saves the user data
@@ -839,6 +847,30 @@ namespace synxit\utils;
 
 trait core
 {
+
+    function output_ascii_table(array $array): string
+    {
+        $table = "";
+        $max_length = array();
+        foreach ($array as $row) {
+            foreach ($row as $key => $value) {
+                if (!isset($max_length[$key])) {
+                    $max_length[$key] = 0;
+                }
+                if (strlen($value) > $max_length[$key]) {
+                    $max_length[$key] = strlen($value);
+                }
+            }
+        }
+        foreach ($array as $row) {
+            $table .= "| ";
+            foreach ($row as $key => $value) {
+                $table .= $value . str_repeat(" ", $max_length[$key] - strlen($value) + 1) . "| ";
+            }
+            $table .= PHP_EOL;
+        }
+        return $table;
+    }
     /**
      * Verify ECDSA Signature
      * @param string $pk the public key
@@ -1029,11 +1061,6 @@ trait core
         return $secret;
     }
 
-    /**
-     * Check if a string is a valid JSON
-     * @param string $string The string to check
-     * @return bool
-     */
     public function rmdir($dir): bool
     {
         $files = array_diff(scandir($dir), array('.', '..'));

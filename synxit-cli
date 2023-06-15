@@ -54,6 +54,24 @@ if (isset($argv[1])) {
             $email->set_body("Hello " . $argv[5] . ",\n\nWelcome to synxit!\n\nTo verify your email address, please click the following link:\n\n" . $link . "\n\nIf you did not register for synxit, please ignore this email.\n\nHave fun,\nYour synxit team");
             echo "Send email" . PHP_EOL;
             $email->send($argv[4]);
+        } else if ($argv[2] == "delete") {
+            if (!$synxit->user_exist($argv[3])) {
+                echo "User does not exist" . PHP_EOL;
+                exit(1);
+            }
+            echo "Deleting user folder for " . $argv[3] . PHP_EOL;
+            $synxit->rmdir($synxit->config["paths"]["data"] . "/users/" . $argv[3]);
+        } else if ($argv[2] == "list") {
+            $users = glob($synxit->config["paths"]["data"] . "/users/*", GLOB_ONLYDIR);
+            $user_array = [];
+            $user_array[] = array("status" => "Active?", "id" => "User ID", "display_name" => "Display name");
+            foreach ($users as $user) {
+                $user_class = new \synxit\core\user(basename($user));
+                $usatsus = $user_class->is_active() ? "true" : "false";
+                $user_array[] = array("status" => $usatsus, "id" => $user_class->id, "display_name" => $user_class->get_display_name());
+            }
+
+            echo $synxit->output_ascii_table($user_array);
         }
     }
 } else {
