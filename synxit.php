@@ -880,8 +880,7 @@ trait core
      */
     public function ECDSA_verify($pk, $data, $sign): bool
     {
-        $sign_hex = $this->p1363_to_asn1(hex2bin($sign));
-        $signature = hex2bin($sign_hex);
+        $signature = $this->p1363_to_asn1(hex2bin($sign));
         $public_key = ("-----BEGIN PUBLIC KEY-----\n" .
             chunk_split(base64_encode(hex2bin($pk)), 64, "\n") .
             "-----END PUBLIC KEY-----"
@@ -896,6 +895,7 @@ trait core
      * Converts an IEEE P1363 signature into ASN.1/DER.
      * @param string $p1363 Binary IEEE P1363 signature.
      * @return string Binary ASN.1/DER signature.
+     * @link https://stackoverflow.com/questions/68371027/verifying-an-ecdsa-p-384-or-p-256-signature-with-php-8
      */
     private function p1363_to_asn1(string $p1363): string
     {
